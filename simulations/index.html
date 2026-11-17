@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulations – Jonas Köppl</title>
-<meta name="description" content="Live simulations of interacting particle systems (driven clock and XY models, Lipowski&#39;s prey-predator lattice) and of percolation in k-neighbour graphs.">
+<meta name="description" content="Live simulations of interacting particle systems (driven clock and XY models, Lipowski&#39;s prey-predator lattice) and of percolation models (k-neighbour graphs, first contact percolation).">
 <meta name="author" content="Jonas Köppl">
 <meta property="og:title" content="Simulations – Jonas Köppl">
-<meta property="og:description" content="Live simulations in your browser: rotating states in driven clock models and percolation in k-neighbour graphs.">
+<meta property="og:description" content="Live simulations in your browser: rotating states in driven clock models, percolation in k-neighbour graphs and first contact percolation.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jonaskoeppl.github.io/simulations/">
 <meta property="og:image" content="https://jonaskoeppl.github.io/simulations/media/og_spirals.png">
@@ -241,7 +241,7 @@ a:hover { text-decoration-color: currentColor; }
 .pd-curve-lab { fill: var(--accent) !important; }
 :root[data-theme="dark"] .pd-rot { fill: color-mix(in srgb, #A8D8E8 26%, var(--bg)); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pd-rot { fill: color-mix(in srgb, #A8D8E8 26%, var(--bg)); } }
-/* ---- the two labs as large collapsible sections ---- */
+/* ---- the labs as large collapsible sections ---- */
 .lab { border-top: 1px solid var(--line); }
 .lab:last-of-type { border-bottom: 1px solid var(--line); }
 .lab > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 2rem; align-items: center; padding: 1.6rem 0; }
@@ -260,6 +260,31 @@ a:hover { text-decoration-color: currentColor; }
 .lab-body > .quiet.lab-intro { color: var(--muted); font-size: 0.95rem; }
 #lab-knn .lab-thumb { image-rendering: auto; }    /* drawn with smooth lines, not pixels */
 @media (max-width: 40rem) { .lab-thumb { width: 4.5rem; } }
+/* first contact percolation */
+.fc-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fc-presets button { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.04em; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 2px; padding: 5px 8px; cursor: pointer; }
+.fc-presets button:hover { color: var(--ink); border-color: var(--ink); }
+.fc-presets button[aria-pressed="true"] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+.fc-views { max-width: 460px; }
+.views.fc-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .views.fc-pair { grid-template-columns: minmax(0, 1fr); } }
+.fc-canvas { width: 100%; height: auto; aspect-ratio: 1; display: block; image-rendering: pixelated; border: 1px solid var(--line); cursor: crosshair; }
+.fc-shape, .fc-canvas.smooth { image-rendering: auto; }
+.fc-shape { cursor: default; }
+.fc-ramp { display: inline-block; width: 90px; height: 10px; vertical-align: middle; }
+#fc-lab .row { grid-template-columns: 104px minmax(0, 1fr) 40px; }
+.row.off { opacity: 0.4; }
+.fc-table { border-collapse: collapse; font-family: var(--f-mono); font-size: 11.5px; margin-top: 8px; }
+.fc-table th, .fc-table td { padding: 3px 10px 3px 0; text-align: right; border-bottom: 1px solid var(--line); font-weight: 400; white-space: nowrap; }
+.fc-table th { color: var(--muted); }
+.fc-table td.l { text-align: left; white-space: normal; }
+.fc-table .sw { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+.fc-pair figure { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.fc-pair figcaption { order: 2; display: flex; justify-content: space-between; gap: 8px; }
+#fc-cmp .corrbox { grid-template-columns: minmax(0, 1fr); }
+#fc-cmp-plot { max-width: 640px; }
+#fc-cmp .corrtext { min-width: 0; overflow-x: auto; }
+#lab-fcp .lab-thumb { image-rendering: auto; }
 .pc-view { width: 100%; max-width: 760px; aspect-ratio: 1; display: block; }
 .pc-fig figcaption { align-items: center; }
 .pc-ramp { display: inline-block; width: 120px; height: 8px; flex: none; }
@@ -272,6 +297,7 @@ a:hover { text-decoration-color: currentColor; }
 window.CLOCK_LAB_EXPORT = true;
 window.CLOCK_LAB_DEFER = true;     // the labs start when their sections are opened
 window.KNN_LAB_DEFER = true;
+window.FCP_LAB_DEFER = true;
 // the angle colours of the gallery view (and of the preview on the start page): slate, rose, bone, cyan
 window.CLOCK_LAB_THEME = { states: [[74, 74, 94], [142, 66, 87], [233, 217, 181], [168, 216, 232]] };
 </script>
@@ -303,9 +329,10 @@ window.CLOCK_LAB_THEME = { states: [[74, 74, 94], [142, 66, 87], [233, 217, 181]
   <div class="pagehead">
     <h1 class="title">Simulations</h1>
     <p>Interacting particle systems and percolation models are easiest to get a feeling for by watching
-    them. The two labs below run live in your browser: one on the long-time behaviour of non-equilibrium
-    dynamics, where rotating and oscillating states appear, and one on percolation in the k-neighbour
-    graphs, where every vertex opens a fixed number of edges. Open a lab to start it.</p>
+    them. The labs below run live in your browser: one on the long-time behaviour of non-equilibrium
+    dynamics, where rotating and oscillating states appear, one on percolation in the k-neighbour
+    graphs, where every vertex opens a fixed number of edges, and one on first contact percolation,
+    where an infection spreads along increasing contact times. Open a lab to start it.</p>
   </div>
 
   <details class="lab" id="lab-clock">
@@ -755,6 +782,131 @@ predator  no prey on its site: the predator dies;
         <li>P. Balister and B. Bollobás, <i>Percolation in the k-nearest neighbor graph</i>, Quaderni di Matematica 28 (2013), 83–100.</li>
         <li>B. Henry, <a href="https://bennhenry.github.io/NeighPerc/">NeighPerc</a>: simulations of the k-neighbour graphs.</li>
       </ol>
+    </div>
+  </section>
+
+    </div>
+  </details>
+  <details class="lab" id="lab-fcp">
+    <summary>
+      <span class="lab-text"><span class="lab-kicker">Percolation · first contact percolation</span>
+      <span class="lab-title">First contact percolation lab</span>
+      <span class="lab-desc">An infection on ℤ² that crosses edges at random contact times: periodic schedules with fixed or
+      fresh daily times, Poisson contacts, limit shapes, geodesics and the Poisson approximation.</span>
+      <span class="lab-cta"></span></span>
+      <video class="lab-thumb" autoplay muted loop playsinline preload="auto" poster="media/fcp_thumb_poster.png" width="300" height="300" aria-hidden="true"><source src="media/fcp_thumb.mp4" type="video/mp4"></video>
+    </summary>
+    <div class="lab-body">
+    <p class="lab-intro">Neighbours on ℤ² meet at random times, and an infection that starts at the origin passes along an
+    edge at the next meeting of its endpoints: first contact percolation, introduced in <a href="https://arxiv.org/abs/2412.14987">B. Jahnel,
+    L. Lüchtrath and A. D. Vu, <i>First contact percolation</i></a> and studied further in <a href="https://arxiv.org/abs/2605.28766">B. Jahnel,
+    J. Köppl, L. Lüchtrath and A. D. Vu, <i>Convex order and faster transmission in first contact percolation</i></a>. If the contact
+    times are stationary under all shifts of time, the model is first passage percolation in disguise. If they follow a
+    daily rhythm, with fresh contact times every day, it is not, and more rigid schedules spread the infection faster.</p>
+    <p class="quiet lab-intro">On the left the infected set as it grows, on the right its outline divided by t at the end of
+    each day, which settles on the limit shape. Choose a schedule, switch between infection times, the branches of the
+    geodesic tree and the tree itself, and click a site to see its geodesic. The comparison below the pictures measures
+    limit shapes and speeds, in ℤ² and on the half-line.</p>
+  <div class="layout" id="fc-lab">
+    <aside class="card controls" aria-label="First contact percolation controls">
+      <div class="group">
+        <h2>Contact schedule</h2>
+        <div class="seg" role="group" aria-label="Schedule">
+          <button id="fc-k-per" aria-pressed="true">periodic</button>
+          <button id="fc-k-poi" aria-pressed="false">Poisson</button>
+        </div>
+        <div class="fc-presets" role="group" aria-label="Presets">
+          <button type="button" data-fc="fixed">same time daily</button>
+          <button type="button" data-fc="fresh">fresh times daily</button>
+          <button type="button" data-fc="mixed">partly kept</button>
+          <button type="button" data-fc="skip">skipped days</button>
+          <button type="button" data-fc="night">day and night</button>
+          <button type="button" data-fc="poisson">Richardson</button>
+        </div>
+      </div>
+      <div class="group">
+        <h2>Per edge and day</h2>
+        <div class="row"><label for="fc-n">contacts n</label><input id="fc-n" type="range" min="1" max="16" step="1" value="1"><output id="fc-n-out">1</output></div>
+        <div class="row" id="fc-rho-row"><label for="fc-rho">memory ρ</label><input id="fc-rho" type="range" min="0" max="1" step="0.05" value="0"><output id="fc-rho-out">0</output></div>
+        <div class="row"><label for="fc-a">attendance a</label><input id="fc-a" type="range" min="0.1" max="1" step="0.05" value="1"><output id="fc-a-out">1</output></div>
+        <div class="row"><label for="fc-w">active hours w</label><input id="fc-w" type="range" min="0.1" max="1" step="0.05" value="1"><output id="fc-w-out">1</output></div>
+        <label class="check"><input type="checkbox" id="fc-phase"> independent phase per edge (stationarised)</label>
+        <p class="note" id="fc-desc"></p>
+      </div>
+      <div class="group">
+        <h2>Box and speed</h2>
+        <div class="row"><label for="fc-L">half-width L</label><input id="fc-L" type="range" min="50" max="400" step="10" value="200"><output id="fc-L-out">200</output></div>
+        <div class="row"><label for="fc-speed">days / s</label><input id="fc-speed" type="range" min="-1" max="1.6" step="0.05" value="0.5"><output id="fc-speed-out">3</output></div>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="fc-play" type="button">Pause</button>
+        <button class="btn" id="fc-reset" type="button">New sample</button>
+        <button class="btn" id="fc-copy" type="button">Copy link</button>
+      </div>
+      <p class="hint" id="fc-hint"></p>
+      <p class="note" id="fc-copy-status" aria-live="polite"></p>
+    </aside>
+
+    <main class="card" style="display:grid; gap:14px;">
+      <div class="stats" aria-live="off">
+        <div class="stat"><span>time <i>t</i> (days)</span><b id="fc-s-t">0</b></div>
+        <div class="stat"><span>day · hour</span><b id="fc-s-clock">–</b></div>
+        <div class="stat"><span>infected |<i>I</i>(<i>t</i>)|</span><b id="fc-s-n">1</b></div>
+        <div class="stat"><span>axis reach / <i>t</i></span><b id="fc-s-ax">–</b></div>
+        <div class="stat"><span>diagonal reach / <i>t</i></span><b id="fc-s-dg">–</b></div>
+      </div>
+      <div class="seg fc-views" role="group" aria-label="View">
+        <button id="fc-v-time" aria-pressed="true">infection time</button>
+        <button id="fc-v-branch" aria-pressed="false">branches</button>
+        <button id="fc-v-tree" aria-pressed="false">geodesic tree</button>
+      </div>
+      <div class="views fc-pair">
+        <figure><figcaption><span id="fc-cap-a"></span><span class="quiet">click a site for its geodesic</span></figcaption><canvas class="fc-canvas" id="fc-grid" aria-label="The infected set in the box"></canvas></figure>
+        <figure><figcaption><span>rescaled infected set <i>t</i><sup>−1</sup><i>I</i>(<i>t</i>), at day ends</span><span class="quiet" id="fc-shape-note"></span></figcaption><canvas class="fc-canvas fc-shape" id="fc-shape" aria-label="Outlines of the rescaled infected set"></canvas></figure>
+      </div>
+      <div class="legend" id="fc-legend"></div>
+
+      <details class="diag" id="fc-cmp">
+        <summary><span class="diag-title">Compare schedules</span><span class="sum-note">limit shapes, speeds in d = 1 and 2, Poisson approximation</span></summary>
+        <div class="corrbox">
+          <canvas class="plot" id="fc-cmp-plot" height="320"></canvas>
+          <div class="corrtext">
+            <h3 id="fc-cmp-title">Independent runs</h3>
+            <p class="note" id="fc-cmp-text">Each run grows the infection on a box of half-width 250 until it reaches the boundary; the shape is the outline of t<sup>−1</sup>I(t) at that moment, averaged over the eight symmetries of ℤ<sup>2</sup> and three samples, divided by n so that all schedules have one expected contact per day and edge. The speeds in d = 1 come from 300 000 edges of ℤ<sub>≥0</sub>.</p>
+            <div class="btns">
+              <button class="btn primary" id="fc-run-cmp" type="button">Compare schedules</button>
+              <button class="btn" id="fc-run-n" type="button">Scan n</button>
+              <button class="btn" id="fc-run-rho" type="button">Scan memory</button>
+            </div>
+            <p class="note" id="fc-cmp-status">The runs use their own thread, next to the live simulation, with the current n and a.</p>
+            <table class="fc-table" id="fc-cmp-table"></table>
+          </div>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <section class="card about fc-about">
+    <div>
+      <h2>The model</h2>
+      <p>Every edge e of ℤ<sup>2</sup> carries an independent copy X<sub>e</sub> of a random closed set of contact times. At time 0 the origin is infected, and an infected vertex passes the infection to a neighbour at the next contact of the connecting edge. A vertex y is infected by time t if there is a path o = x<sub>0</sub>, x<sub>1</sub>, …, x<sub>k</sub> = y and increasing contact times</p>
+      <div class="formula">0 ≤ t<sub>1</sub> ≤ t<sub>2</sub> ≤ … ≤ t<sub>k</sub> ≤ t,  t<sub>i</sub> ∈ X<sub>{x<sub>i−1</sub>, x<sub>i</sub>}</sub>.</div>
+      <p>This is a contact process without recovery whose graphical representation uses general point processes instead of Poisson clocks. The lab computes the infection times exactly by an earliest-arrival search: each edge is used once, from the endpoint infected first, so its contact set can be sampled from that moment on. The run stops when the infection reaches the boundary of the box; up to then all infection times are those of the infinite lattice.</p>
+    </div>
+    <div>
+      <h2>The schedules</h2>
+      <p>Time is measured in days. In the <b>periodic</b> schedule each edge has n contact slots per day; slot i of day k takes place at k + w·u<sub>i</sub>(k). From one day to the next, u<sub>i</sub> is kept with probability ρ and redrawn uniformly otherwise; each slot takes place with probability a, independently every day.</p>
+      <p>ρ = 1 is the stationarised lattice ⋃<sub>i</sub>(ℤ + U<sup>(i)</sup>) of the first paper (SL, the same times every day), ρ = 0 is the perturbed lattice ⋃<sub>k</sub>⋃<sub>i</sub>{k + U<sup>(k,i)</sup>} (PL, fresh times every day). The <b>Poisson</b> schedule has contacts at rate n·a per day, spread over the active hours [k, k + w). The phase switch shifts the whole contact set of every edge by its own uniform time, which turns PL into its stationarised version SPL.</p>
+    </div>
+    <div>
+      <h2>ℝ-stationary and ℤ-stationary</h2>
+      <p>If the law of X is invariant under all shifts of ℝ, FCP has the same reachable sets as first passage percolation with i.i.d. passage times of law µ([0, s]) = P(X ∩ [0, s] ≠ ∅): the waiting time at an edge does not depend on the arrival time. This covers Poisson (Richardson's model), the shifted lattices SL and every schedule with the phase switch on. The periodic schedules with ρ &lt; 1 are only ℤ-stationary: the waiting time depends on the hour of arrival, and there is no FPP behind them. For them the first paper proves a shape theorem whose limit shape B<sub>n</sub> does not depend on the distribution of the contact times within a day; in the lab, w is a monotone change of time within each day and changes nothing at day ends.</p>
+    </div>
+    <div>
+      <h2>What to look for</h2>
+      <p><b>Rigidity speeds the infection up.</b> With one expected contact per day, I<sub>n</sub>′(t) ⊃ I<sub>n</sub>(t) for SL against PL, and B<sub>n</sub>/n ⊃ B<sub>R</sub>, the Richardson shape. In d = 1 the speeds are 2 (SL), e − 1 ≈ 1.718 (PL), 12/7 ≈ 1.714 (SPL) and 1 (Poisson); the comparison reproduces them. <b>Poisson approximation:</b> B<sub>n</sub>/n → B<sub>R</sub> as n → ∞ (Scan n). <b>Memory:</b> Scan memory interpolates between PL and SL; monotonicity in ρ is not covered by the papers.</p>
+      <p>The second paper explains why this ordering is not a consequence of convex order: L, SL, PL and SPL are mutually incomparable, while PL and SPL are more reliable than Poisson in that order; instead, an ordering of hitting probabilities gives a strict speed-up for ℤ-stationary sets on ℤ<sub>≥0</sub>.</p>
+      <p class="refs">B. Jahnel, L. Lüchtrath, A. D. Vu, <a href="https://arxiv.org/abs/2412.14987">First contact percolation</a>, arXiv:2412.14987. · B. Jahnel, J. Köppl, L. Lüchtrath, A. D. Vu, <a href="https://arxiv.org/abs/2605.28766">Convex order and faster transmission in first contact percolation</a>, arXiv:2605.28766.</p>
     </div>
   </section>
 
@@ -2374,33 +2526,779 @@ onmessage = (e) => {
 })();
 
 </script>
+<script type="text/js-worker" id="fcp-worker-src">
+"use strict";
+// Worker of the first-contact-percolation lab. Every edge of Z^2 carries an independent random closed
+// set of contact times; the infection started at the origin at time 0 crosses an edge at its first
+// contact after the infection of the endpoint it comes from. The infection times are computed by an
+// earliest-arrival search (Dijkstra in time): every edge is used exactly once, from the endpoint that
+// is infected first, so its contact set can be sampled lazily from that moment on.
+//
+// Schedules (time unit: one day)
+//   periodic: n contact slots per day; slot i of day k is at k + w*u_i(k); u_i(k) is kept from the
+//             previous day with probability rho, otherwise resampled uniformly (rho = 1: the same
+//             time every day, rho = 0: fresh times every day); each slot takes place with probability a
+//   poisson:  contacts at rate n*a per day, spread uniformly over the active hours [k, k + w)
+//   phase:    an extra uniform shift of the whole contact set, independent for every edge
+//             (the stationarised version)
+
+let rs = 1;
+function rnd() { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; }
+const u = new Float64Array(64);
+
+function makeNext(S) {
+  const n = S.n, rho = S.rho, a = S.a, w = S.w, phase = S.phase;
+  if (S.kind === "poisson") {
+    const lam = n * a;
+    return (T) => {
+      const ph = phase ? rnd() : 0, Ts = T - ph;
+      const k = Math.floor(Ts), f = Ts - k;
+      const A = k * w + Math.min(f, w) + (-Math.log(1 - rnd()) * w / lam);   // active time of the next contact
+      const k2 = Math.floor(A / w), r = A - k2 * w;
+      return Math.max(T, k2 + r + ph);
+    };
+  }
+  return (T) => {
+    const ph = phase ? rnd() : 0, Ts = T - ph;
+    let day = Math.floor(Ts), f = Ts - day;
+    for (let i = 0; i < n; i++) u[i] = rnd();                 // the schedule of the current day (stationary)
+    for (let guard = 0; guard < 100000; guard++) {
+      let best = 2;
+      for (let i = 0; i < n; i++) if (a >= 1 || rnd() < a) { const s = w * u[i]; if (s >= f && s < best) best = s; }
+      if (best < 2) return Math.max(T, day + best + ph);
+      day++; f = 0;
+      if (rho < 1) for (let i = 0; i < n; i++) if (rho <= 0 || rnd() >= rho) u[i] = rnd();
+    }
+    return Infinity;
+  };
+}
+
+// ---------------------------------------------------------------- the growth on the box [-L, L]^2
+class Growth {
+  constructor(L, S) {
+    this.L = L; this.W = 2 * L + 1; const N = this.W * this.W; this.N = N;
+    this.T = new Float64Array(N).fill(Infinity);
+    this.par = new Uint8Array(N).fill(255);                    // direction to the parent: 0 +x, 1 -x, 2 +y, 3 -y
+    this.br = new Int32Array(N).fill(-1);                     // branch: the ancestor on the circle of radius r0
+    this.done = new Uint8Array(N);
+    this.next = makeNext(S);
+    this.hk = new Float64Array(1024); this.hv = new Int32Array(1024); this.hn = 0;
+    this.r0 = Math.max(6, Math.round(L / 16));
+    const o = L * this.W + L; this.T[o] = 0; this.push(0, o);
+    this.t = 0; this.stopT = Infinity; this.count = 0; this.finished = false;
+  }
+  push(k, v) {
+    if (this.hn === this.hk.length) { const a = new Float64Array(this.hn * 2); a.set(this.hk); this.hk = a; const b = new Int32Array(this.hn * 2); b.set(this.hv); this.hv = b; }
+    const hk = this.hk, hv = this.hv; let i = this.hn++;
+    while (i > 0) { const p = (i - 1) >> 1; if (hk[p] <= k) break; hk[i] = hk[p]; hv[i] = hv[p]; i = p; }
+    hk[i] = k; hv[i] = v;
+  }
+  pop() {
+    const hk = this.hk, hv = this.hv, v = hv[0], n = --this.hn;
+    if (n > 0) {
+      const k = hk[n], x = hv[n]; let i = 0;
+      while (true) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && hk[c + 1] < hk[c]) c++; if (hk[c] >= k) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; }
+      hk[i] = k; hv[i] = x;
+    }
+    return v;
+  }
+  // settle every site infected before tEnd; returns the newly infected sites in order
+  advance(tEnd, out) {
+    const W = this.W, L = this.L, T = this.T, done = this.done, par = this.par, br = this.br, r02 = this.r0 * this.r0;
+    while (this.hn > 0 && this.hk[0] <= tEnd && !this.finished) {
+      const tk = this.hk[0], v = this.pop();
+      if (done[v] || tk > T[v]) continue;
+      done[v] = 1; this.count++; out.push(v);
+      const x = v % W, y = (v - x) / W;
+      if (par[v] !== 255) {
+        const pv = v + [1, -1, W, -W][par[v]];
+        const dx = x - L, dy = y - L;
+        br[v] = br[pv] >= 0 ? br[pv] : (dx * dx + dy * dy >= r02 ? v : -1);
+      }
+      if (x === 0 || y === 0 || x === W - 1 || y === W - 1) { this.finished = true; this.stopT = tk; break; }
+      const tv = T[v];
+      // neighbours: +x, -x, +y, -y; the parent direction stored at the neighbour points back to v
+      const nb = [v + 1, v - 1, v + W, v - W], back = [1, 0, 3, 2];
+      for (let d = 0; d < 4; d++) {
+        const z = nb[d]; if (done[z]) continue;
+        const c = this.next(tv);
+        if (c < T[z]) { T[z] = c; par[z] = back[d]; this.push(c, z); }
+      }
+    }
+    this.t = this.finished ? this.stopT : Math.max(this.t, tEnd);
+  }
+  // rescaled shape: maximal radius of the infected set in angular bins, divided by t
+  shape(nb, t) {
+    const W = this.W, L = this.L, r = new Float64Array(nb);
+    for (let v = 0; v < this.N; v++) if (this.done[v] && this.T[v] <= t) {
+      const x = v % W - L, y = (v - v % W) / W - L, rr = Math.hypot(x, y);
+      if (!rr) continue;
+      let b = Math.floor((Math.atan2(y, x) + Math.PI) / (2 * Math.PI) * nb); if (b >= nb) b = nb - 1;
+      if (rr > r[b]) r[b] = rr;
+    }
+    return r;
+  }
+}
+
+// one-dimensional speed on Z_{>=0}: T_{k+1} = next contact on edge k after T_k
+function speed1d(S, steps) { const nx = makeNext(S); let T = 0; for (let k = 0; k < steps; k++) T = nx(T); return steps / T; }
+
+// ---------------------------------------------------------------- live run
+let g = null, gen = 0, running = true, speed = 2, ack = true, lastWall = 0, pending = [];
+function post() {
+  const k = pending.length, idx = new Int32Array(pending), T = new Float32Array(k), par = new Uint8Array(k), br = new Int32Array(k);
+  for (let i = 0; i < k; i++) { const v = idx[i]; T[i] = g.T[v]; par[i] = g.par[v]; br[i] = g.br[v]; }
+  pending = [];
+  postMessage({ type: "frame", gen, t: g.t, count: g.count, finished: g.finished, idx, T, par, br }, [idx.buffer, T.buffer, par.buffer, br.buffer]);
+  ack = false;
+}
+function step() {
+  const now = performance.now(), wall = Math.min(0.1, (now - lastWall) / 1000);
+  lastWall = now;
+  if (g && running && !g.finished) {
+    const t0 = performance.now();
+    let target = g.t + speed * wall;
+    // never spend more than ~30 ms per step: advance in slices
+    while (g.t < target && !g.finished && performance.now() - t0 < 30) g.advance(Math.min(target, g.t + Math.max(0.02, speed * 0.004)), pending);
+  }
+  if (ack && g && (pending.length || g.finished)) post();
+  setTimeout(step, running ? 4 : 40);
+}
+
+// ---------------------------------------------------------------- comparison runs
+let job = null;
+function jobStep() {
+  if (!job) return;
+  const J = job, t0 = performance.now();
+  while (performance.now() - t0 < 100) {
+    if (J.i >= J.tasks.length) { postMessage({ type: "cmp", id: J.id, res: J.res, done: true }); job = null; return; }
+    const task = J.tasks[J.i];
+    if (task.kind1d) {
+      J.res.push({ key: task.key, v1: speed1d(task.S, task.steps) });
+      J.i++; continue;
+    }
+    if (!J.g) { J.g = new Growth(task.L, task.S); J.buf = []; }
+    J.g.advance(J.g.t + 2, J.buf); J.buf.length = 0;
+    if (J.g.finished) {
+      const nb = 720, sh = J.g.shape(nb, J.g.stopT), t = J.g.stopT;
+      // fold by the symmetries of Z^2 into [0, pi/4]: 90 bins of half a degree
+      const f = new Float64Array(90), c = new Float64Array(90);
+      for (let b = 0; b < nb; b++) {
+        let th = ((b + 0.5) / nb) * 2 * Math.PI - Math.PI; th = Math.abs(th); if (th > Math.PI / 2) th = Math.PI - th; if (th > Math.PI / 4) th = Math.PI / 2 - th;
+        const j = Math.min(89, Math.floor(th / (Math.PI / 4) * 90)); f[j] += sh[b] / t; c[j]++;
+      }
+      for (let j = 0; j < 90; j++) f[j] = c[j] ? f[j] / c[j] : NaN;
+      J.res.push({ key: task.key, seed: task.seed, shape: Array.from(f), t, count: J.g.count });
+      J.g = null; J.i++;
+      postMessage({ type: "cmp", id: J.id, res: J.res, done: false, at: J.i, of: J.tasks.length });
+    }
+  }
+  postMessage({ type: "cmp", id: J.id, res: J.res, done: false, at: J.i, of: J.tasks.length, tcur: J.g ? J.g.t : 0 });
+  setTimeout(jobStep, 0);
+}
+
+onmessage = (e) => {
+  const m = e.data;
+  if (m.type === "init") {
+    gen = m.gen; rs = (m.seed >>> 0) || ((Math.random() * 4294967296) >>> 0) || 1;
+    g = new Growth(m.L, m.S); pending = []; ack = true;
+  } else if (m.type === "speed") speed = m.v;
+  else if (m.type === "run") { running = m.on; lastWall = performance.now(); }
+  else if (m.type === "ack") ack = true;
+  else if (m.type === "cmp") {
+    rs = ((Math.random() * 4294967296) >>> 0) || 1;
+    job = { id: m.id, tasks: m.tasks, i: 0, res: [], g: null };
+    setTimeout(jobStep, 0);
+  } else if (m.type === "stopcmp") job = null;
+};
+if (typeof performance !== "undefined") { lastWall = performance.now(); if (typeof postMessage === "function" && typeof window === "undefined" && typeof module === "undefined") step(); }
+if (typeof module !== "undefined") module.exports = { makeNext, Growth, speed1d, setSeed: (s) => { rs = s >>> 0 || 1; } };
+
+</script>
+<script>
+"use strict";
+// Page script of the first-contact-percolation lab: controls, the growing infected set (infection
+// time, branches of the geodesic tree, the tree itself), the rescaled shape and the comparison runs.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  if (!$("fc-lab")) return;
+  const scope = () => $("fc-lab").closest("[data-plot-scope]") || document.documentElement;
+  const css = (n) => getComputedStyle(scope()).getPropertyValue(n).trim();
+  const rgbCache = {};
+  function rgb(col) {
+    if (rgbCache[col]) return rgbCache[col];
+    const c = document.createElement("canvas"); c.width = c.height = 1;
+    const g = c.getContext("2d"); g.fillStyle = col; g.fillRect(0, 0, 1, 1);
+    const d = g.getImageData(0, 0, 1, 1).data;
+    return (rgbCache[col] = [d[0], d[1], d[2]]);
+  }
+  const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  // colours for a dark plot background (the gallery band, the dark theme) and for the light paper theme
+  const THEMES = {
+    dark: { ramp: ["#3B3850", "#5E4E72", "#8E4257", "#D9768F", "#E9C9A0", "#F4EAD2"],          // early -> recent
+            branch: ["#D9768F", "#A8D8E8", "#E3B95F", "#8C86B4", "#E9D9B5", "#5FA3A0", "#B85C74", "#6F8FB8"],
+            geo: "#F4EAD2", inner: "#5E5A70",
+            k: { fixed: "#D9768F", mixed: "#E9C9A0", fresh: "#A8D8E8", spl: "#8C86B4", poisson: "#E3B95F" } },
+    light: { ramp: ["#D8D2E4", "#B3ABCC", "#D08A9C", "#A64D66", "#5E2A40", "#15131A"],
+             branch: ["#B85C74", "#4A96B4", "#C99A3A", "#6E68A0", "#8E4257", "#3E8A86", "#D9768F", "#56739E"],
+             geo: "#15131A", inner: "#B9B2A3",
+             k: { fixed: "#B83A55", mixed: "#8A8171", fresh: "#2F7E9E", spl: "#6E68A0", poisson: "#B8901F" } },
+  };
+  const palCache = {};
+  let palLast = null, palAt = -1e9;
+  function pal() {                           // re-read the theme at most every 200 ms (it is used per site)
+    const now = performance.now();
+    if (palLast && now - palAt < 200) return palLast;
+    palAt = now; return (palLast = palFresh());
+  }
+  function palFresh() {
+    const bg = rgb(css("--plot-bg") || "#1D1A24"), mode = (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2]) / 255 < 0.45 ? "dark" : "light";
+    if (palCache[mode]) return palCache[mode];
+    const t = Object.assign({}, THEMES[mode], (window.FCP_THEME || {})[mode] || {});
+    return (palCache[mode] = Object.assign(t, { RAMP: t.ramp.map(hex), BR: t.branch.map(hex), INNER: hex(t.inner) }));
+  }
+
+  const P = { kind: "periodic", n: 1, rho: 0, a: 1, w: 1, phase: false, L: 200, view: "time", speed: 0.5, running: true };
+  let worker = null, cmpWorker = null, gen = 0, shown = true, started = false, needDraw = false;
+
+  // ---------------------------------------------------------------- the schedule
+  const sched = (o) => ({ kind: o.kind, n: o.n, rho: o.rho, a: o.a, w: o.w, phase: o.phase });
+  function stationarity(o) {
+    if (o.phase) return { r: true, txt: "ℝ-stationary" };
+    if (o.kind === "poisson") return o.w >= 1 ? { r: true, txt: "ℝ-stationary" } : { r: false, tc: true, txt: "ℤ-stationary" };
+    if (o.rho >= 1) return o.w >= 1 ? { r: true, txt: "ℝ-stationary" } : { r: false, tc: true, txt: "ℤ-stationary" };
+    return { r: false, txt: "ℤ-stationary" };
+  }
+  function describe() {
+    const o = P, st = stationarity(o), f = (v) => +v.toFixed(2);
+    let s;
+    if (o.kind === "poisson") s = `Contacts at rate ${f(o.n * o.a)} per day${o.w < 1 ? `, during the first ${Math.round(o.w * 24)} hours of each day` : ""}.`;
+    else {
+      const times = o.n === 1 ? "one contact slot" : `${o.n} contact slots`;
+      const mem = o.rho >= 1 ? "at the same time every day" : o.rho <= 0 ? "at fresh uniform times every day" : `kept from the previous day with probability ${f(o.rho)}, otherwise redrawn`;
+      s = `${times[0].toUpperCase() + times.slice(1)} per edge and day, ${mem}${o.a < 1 ? `; each slot takes place with probability ${f(o.a)}` : ""}${o.w < 1 ? `; contacts only during the first ${Math.round(o.w * 24)} hours of the day` : ""}.`;
+    }
+    if (o.phase) s += " Every edge has its own uniformly shifted day.";
+    s += ` Expected contacts per day: ${f(o.n * o.a)}.`;
+    if (st.r) s += " ℝ-stationary: the reachable sets are those of FPP with µ([0, s]) = P(X ∩ [0, s] ≠ ∅).";
+    else if (st.tc) s += " Only ℤ-stationary, but a time change within each day of an ℝ-stationary schedule.";
+    else s += " Only ℤ-stationary: the waiting time at an edge depends on the hour of arrival, and no FPP lies behind it.";
+    return s;
+  }
+  const HINT = {
+    fixed: "The same contact time every day (SL): the most rigid schedule and the fastest. It is ℝ-stationary and equals FPP with uniform passage times on [0, 1]; in d = 1 its speed is 2.",
+    fresh: "Fresh contact times every day (PL): ℤ-stationary but not ℝ-stationary. In d = 1 its speed is e − 1; in d = 2 its limit shape lies between those of SL and Richardson.",
+    mixed: "Each edge keeps yesterday's contact time with probability ρ: a ℤ-stationary interpolation between PL (ρ = 0) and SL (ρ = 1). Try Scan memory below.",
+    skip: "Two slots per day at fixed times, each attended with probability 1/2: still one expected contact per day.",
+    night: "Contacts only during the first eight hours: the infection advances in bursts and stops at night. At the end of each day the infected set is the same as for w = 1.",
+    poisson: "Contacts at the points of a Poisson process of rate n: Richardson's model, the n → ∞ limit of the periodic schedules after dividing by n.",
+    custom: "",
+  };
+  let preset = "fresh";
+  const PRESETS = {
+    fixed: { kind: "periodic", n: 1, rho: 1, a: 1, w: 1, phase: false },
+    fresh: { kind: "periodic", n: 1, rho: 0, a: 1, w: 1, phase: false },
+    mixed: { kind: "periodic", n: 1, rho: 0.5, a: 1, w: 1, phase: false },
+    skip: { kind: "periodic", n: 2, rho: 1, a: 0.5, w: 1, phase: false },
+    night: { kind: "periodic", n: 1, rho: 0, a: 1, w: 0.35, phase: false },
+    poisson: { kind: "poisson", n: 1, rho: 0, a: 1, w: 1, phase: false },
+  };
+  // a speed that fills the box in about 20 seconds
+  const autoSpeed = () => Math.log10(Math.max(0.1, P.L / (2.6 * P.n * P.a * (P.kind === "poisson" ? 0.85 : 1)) / 20));
+  const speedVal = () => Math.pow(10, P.speed);
+  const fmtSpeed = () => { const v = speedVal(); return v >= 10 ? v.toFixed(0) : v.toFixed(v >= 1 ? 1 : 2); };
+
+  // ---------------------------------------------------------------- links
+  const encode = () => `fcp-${P.kind === "poisson" ? "q" : "p"}-n${P.n}-r${Math.round(P.rho * 100)}-a${Math.round(P.a * 100)}-w${Math.round(P.w * 100)}-ph${P.phase ? 1 : 0}-L${P.L}`;
+  function decode(h) {
+    const m = /^fcp-([pq])-n(\d+)-r(\d+)-a(\d+)-w(\d+)-ph([01])-L(\d+)$/.exec(h || "");
+    if (!m) return null;
+    const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    return { kind: m[1] === "q" ? "poisson" : "periodic", n: cl(+m[2], 1, 16), rho: cl(+m[3] / 100, 0, 1), a: cl(+m[4] / 100, 0.1, 1),
+             w: cl(+m[5] / 100, 0.1, 1), phase: m[6] === "1", L: cl(+m[7], 50, 400) };
+  }
+  const writeHash = () => { try { history.replaceState(null, "", "#" + encode()); } catch (e) { /* ignore */ } };
+
+  // ---------------------------------------------------------------- UI
+  function sync() {
+    $("fc-k-per").setAttribute("aria-pressed", P.kind === "periodic");
+    $("fc-k-poi").setAttribute("aria-pressed", P.kind === "poisson");
+    document.querySelectorAll("#fc-lab [data-fc]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.fc === preset));
+    for (const [k, d] of [["n", 0], ["rho", 2], ["a", 2], ["w", 2], ["L", 0]]) { $("fc-" + k).value = P[k]; $("fc-" + k + "-out").textContent = +P[k].toFixed(d); }
+    $("fc-rho-row").classList.toggle("off", P.kind === "poisson"); $("fc-rho").disabled = P.kind === "poisson";
+    $("fc-phase").checked = P.phase;
+    $("fc-speed").value = P.speed; $("fc-speed-out").textContent = fmtSpeed();
+    $("fc-desc").textContent = describe();
+    $("fc-hint").textContent = HINT[preset] || "";
+    $("fc-hint").hidden = !HINT[preset];
+    for (const v of ["time", "branch", "tree"]) $("fc-v-" + v).setAttribute("aria-pressed", P.view === v);
+    $("fc-cap-a").innerHTML = P.view === "time" ? "infected sites, coloured by <i>T</i>(<i>x</i>)/<i>t</i>; alternate days darker"
+      : P.view === "branch" ? "infected sites, coloured by the branch of the geodesic tree" : `the tree of infection paths, centre ${2 * Math.min(P.L, TREE_HALF) + 1} × ${2 * Math.min(P.L, TREE_HALF) + 1}; front in light`;
+    legend();
+  }
+  function legend() {
+    const sw = (c) => `<span class="sw" style="background:${c}"></span>`;
+    const L = $("fc-legend");
+    if (P.view === "time") L.innerHTML = `<span class="fc-ramp" style="background:linear-gradient(90deg, ${pal().ramp.join(", ")})"></span><span>early → recent, relative to now</span><span>${sw(pal().geo)}a geodesic from the origin</span>`;
+    else L.innerHTML = `<span>${pal().branch.slice(0, 5).map(sw).join("")} one colour per ancestor on the circle |x| = ${radius0()}; fewer colours far out = coalescing geodesics</span>`;
+  }
+  const radius0 = () => Math.max(6, Math.round(P.L / 16));
+
+  // ---------------------------------------------------------------- state of the run on the main thread
+  let S = null;
+  const NB = 360;
+  function reset() {
+    const W = 2 * P.L + 1, N = W * W;
+    S = { L: P.L, W, N, T: new Float32Array(N).fill(Infinity), par: new Uint8Array(N).fill(255), br: new Int32Array(N).fill(-1),
+          order: new Int32Array(N), count: 0, t: 0, finished: false, rbin: new Float32Array(NB), snaps: [], nextDay: 1,
+          geo: null, colOf: new Map() };
+  }
+  function restart() {
+    if (!worker) return;
+    gen++; reset();
+    worker.postMessage({ type: "init", gen, L: P.L, S: sched(P), seed: (Math.random() * 4294967296) >>> 0 });
+    worker.postMessage({ type: "speed", v: speedVal() });
+    worker.postMessage({ type: "run", on: runOn() });
+    writeHash(); needDraw = true;
+  }
+  const runOn = () => P.running && shown && !document.hidden;
+  function snapshot(day) { S.snaps.push({ day, r: Float32Array.from(S.rbin) }); }
+  function onFrame(m) {
+    if (m.gen !== gen) { worker.postMessage({ type: "ack" }); return; }
+    const W = S.W, L = S.L;
+    for (let i = 0; i < m.idx.length; i++) {
+      const v = m.idx[i], T = m.T[i];
+      while (T > S.nextDay) { snapshot(S.nextDay); S.nextDay++; }
+      S.T[v] = T; S.par[v] = m.par[i]; S.br[v] = m.br[i]; S.order[S.count++] = v;
+      const x = v % W - L, y = (v - v % W) / W - L, r = Math.hypot(x, y);
+      if (r) { let b = Math.floor((Math.atan2(y, x) + Math.PI) / (2 * Math.PI) * NB); if (b >= NB) b = NB - 1; if (r > S.rbin[b]) S.rbin[b] = r; }
+    }
+    S.t = m.t; S.finished = m.finished;
+    while (!S.finished && S.t >= S.nextDay) { snapshot(S.nextDay); S.nextDay++; }
+    needDraw = true;
+  }
+
+  // ---------------------------------------------------------------- drawing the box
+  function rampCol(a, out) {
+    const RAMP = pal().RAMP, k = RAMP.length - 1, x = Math.max(0, Math.min(1, a)) * k, i = Math.min(k - 1, Math.floor(x)), f = x - i;
+    for (let c = 0; c < 3; c++) out[c] = RAMP[i][c] + (RAMP[i + 1][c] - RAMP[i][c]) * f;
+    return out;
+  }
+  function branchCol(root) {                 // colour of a branch, by the angle of its root
+    let b = S.colOf.get(root);
+    if (b === undefined) {
+      const x = root % S.W - S.L, y = (root - root % S.W) / S.W - S.L, M = 8 * Math.max(3, Math.round(2 * Math.PI * radius0() / 8 / 1.5));
+      b = Math.floor((Math.atan2(y, x) + Math.PI) / (2 * Math.PI) * M) % M; S.colOf.set(root, b);
+    }
+    const BR = pal().BR; return BR[b % BR.length];
+  }
+  const TREE_HALF = 60;
+  function win() {                           // the part of the box on screen: all of it, or the centre for the tree
+    if (P.view !== "tree") return { x0: 0, n: S.W };
+    const h = Math.min(S.L, TREE_HALF); return { x0: S.L - h, n: 2 * h + 1 };
+  }
+  function drawGrid() {
+    const c = $("fc-grid"), W = S.W, tree = P.view === "tree", { x0, n } = win();
+    let CW = n;
+    if (tree) { const dpr = window.devicePixelRatio || 1; CW = Math.max(300, Math.round(c.getBoundingClientRect().width * dpr)); }
+    if (c.width !== CW || c.height !== CW) { c.width = CW; c.height = CW; }
+    c.classList.toggle("smooth", tree);
+    const g = c.getContext("2d"), bgc = css("--plot-bg") || "#1D1A24", sp = CW / n;
+    const pos = (v) => { const x = v % W, y = (v - x) / W; return [(x - x0 + 0.5) * sp, (n - 0.5 - (y - x0)) * sp]; };
+    const t = Math.max(1e-9, S.t), col = [0, 0, 0], inner = pal().INNER;
+    if (!tree) {
+      const img = g.createImageData(CW, CW), px = img.data, bg = rgb(bgc);
+      for (let i = 0; i < px.length; i += 4) { px[i] = bg[0]; px[i + 1] = bg[1]; px[i + 2] = bg[2]; px[i + 3] = 255; }
+      for (let j = 0; j < S.count; j++) {
+        const v = S.order[j], T = S.T[v];
+        let cc;
+        if (P.view === "time") {
+          cc = rampCol(T / t, col);
+          if (Math.floor(T) % 2 === 1) { cc[0] *= 0.8; cc[1] *= 0.8; cc[2] *= 0.8; }
+        } else {
+          const r = S.br[v], b = r >= 0 ? branchCol(r) : inner, k = 0.55 + 0.45 * Math.min(1, T / t);
+          col[0] = b[0] * k; col[1] = b[1] * k; col[2] = b[2] * k; cc = col;
+        }
+        const x = v % W, y = (v - x) / W, q = ((W - 1 - y) * CW + x) * 4;
+        px[q] = cc[0]; px[q + 1] = cc[1]; px[q + 2] = cc[2];
+      }
+      g.putImageData(img, 0, 0);
+    } else {
+      // the tree of infection paths: every infected site joined to the neighbour it was infected from
+      g.fillStyle = bgc; g.fillRect(0, 0, CW, CW);
+      const paths = new Map(), OFF = [1, -1, W, -W];
+      for (let j = 0; j < S.count; j++) {
+        const v = S.order[j], d = S.par[v]; if (d === 255) continue;
+        const x = v % W - x0, y = (v - v % W) / W - x0; if (x < 0 || y < 0 || x >= n || y >= n) continue;
+        const r = S.br[v], b = r >= 0 ? branchCol(r) : inner, key = b.join(",");
+        let pa = paths.get(key); if (!pa) { pa = new Path2D(); paths.set(key, pa); }
+        const p = pos(v), q = pos(v + OFF[d]); pa.moveTo(p[0], p[1]); pa.lineTo(q[0], q[1]);
+      }
+      g.lineWidth = Math.max(1, sp * 0.34); g.lineCap = "round";
+      for (const [key, pa] of paths) { g.strokeStyle = `rgb(${key})`; g.stroke(pa); }
+      // the current front: the sites infected during the last tenth of the elapsed time
+      g.fillStyle = pal().geo;
+      for (let j = S.count - 1; j >= 0; j--) {
+        const v = S.order[j]; if (S.T[v] < 0.97 * t) break;
+        const x = v % W - x0, y = (v - v % W) / W - x0; if (x < 0 || y < 0 || x >= n || y >= n) continue;
+        const p = pos(v); g.fillRect(p[0] - sp * 0.2, p[1] - sp * 0.2, sp * 0.4, sp * 0.4);
+      }
+    }
+    // the origin and a geodesic
+    const o = pos(S.L * W + S.L), u = CW / 500;
+    g.strokeStyle = pal().geo; g.lineWidth = Math.max(1, 1.3 * u); g.beginPath(); g.arc(o[0], o[1], Math.max(3, 5 * u), 0, 2 * Math.PI); g.stroke();
+    if (S.geo != null && S.T[S.geo] < Infinity) {
+      const path = []; let v = S.geo, guard = 0;
+      while (guard++ < 1e6) { path.push(pos(v)); const d = S.par[v]; if (d === 255) break; v = v + [1, -1, W, -W][d]; }
+      g.lineJoin = "round"; g.lineCap = "round";
+      for (const [lw, cs] of [[4.2, bgc], [1.8, pal().geo]]) {
+        g.strokeStyle = cs; g.lineWidth = Math.max(1, lw * u); g.beginPath();
+        path.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke();
+      }
+      const e = path[0]; g.fillStyle = pal().geo; g.beginPath(); g.arc(e[0], e[1], Math.max(2.5, 4 * u), 0, 2 * Math.PI); g.fill();
+      $("fc-shape-note").textContent = `geodesic to (${S.geo % W - S.L}, ${(S.geo - S.geo % W) / W - S.L}): T = ${S.T[S.geo].toFixed(2)}, ${path.length - 1} steps`;
+    }
+  }
+  // par[v] is the direction from v to its parent: 0 +x, 1 -x, 2 +y, 3 -y
+
+  // ---------------------------------------------------------------- the rescaled shape
+  function frameAxes(c, aspect) {
+    const dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect(), W = Math.max(160, Math.round(r.width * dpr)), H = Math.round(W * aspect);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const g = c.getContext("2d"); g.fillStyle = css("--plot-bg"); g.fillRect(0, 0, W, H);
+    return { g, W, H, dpr };
+  }
+  let cmpShapes = null;                      // reference shapes from the comparison, per key, in sites per day per contact
+  function drawShape() {
+    const c = $("fc-shape"), { g, W, H, dpr } = frameAxes(c, 1);
+    const sel = [], t = S.t;
+    // day-end outlines at roughly geometric spacing, plus the current outline
+    if (S.snaps.length) { let last = Infinity; for (let i = S.snaps.length - 1; i >= 0 && sel.length < 7; i--) { const sn = S.snaps[i], d = sn.day; if (Math.max(...sn.r) < 12) break; if (d <= last / 1.3 || i === S.snaps.length - 1) { sel.push(sn); last = d; } } }
+    let rmax = 1;
+    const cur = t > 0 ? { day: t, r: S.rbin } : null;
+    for (const s of sel.concat(cur && Math.max(...cur.r) >= 6 ? [cur] : [])) for (let b = 0; b < NB; b++) rmax = Math.max(rmax, s.r[b] / s.day);
+    const ref = refShape();
+    if (ref) for (const v of ref.r) if (isFinite(v)) rmax = Math.max(rmax, v);
+    rmax *= 1.12;
+    const cx = W / 2, cy = H / 2, sc = (Math.min(W, H) / 2 - 8 * dpr) / rmax;
+    // grid: circles at integer speeds
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.fillStyle = css("--faint"); g.font = `${10.5 * dpr}px ${css("--f-mono")}`;
+    g.textAlign = "left"; g.textBaseline = "bottom";
+    const stp = rmax > 24 ? 10 : rmax > 12 ? 5 : rmax > 5 ? 2 : 1;
+    for (let r = stp; r < rmax; r += stp) { g.beginPath(); g.arc(cx, cy, r * sc, 0, 2 * Math.PI); g.stroke(); g.fillText(r, cx + r * sc * 0.71 + 3 * dpr, cy - r * sc * 0.71); }
+    g.beginPath(); g.moveTo(cx - rmax * sc, cy); g.lineTo(cx + rmax * sc, cy); g.moveTo(cx, cy - rmax * sc); g.lineTo(cx, cy + rmax * sc); g.stroke();
+    // outline of a set from the maximal radius per angular bin; at small radii a bin may contain no site,
+    // so take the maximum over a window of about two lattice spacings
+    const outline = (r0, k, cs, lw, dash) => {
+      let R = 0; for (let b = 0; b < NB; b++) R = Math.max(R, r0[b]);
+      const h = Math.max(0, Math.ceil(NB / (2 * Math.PI * Math.max(1, R)) * 1.2)), r = new Float32Array(NB);
+      for (let b = 0; b < NB; b++) { let m = 0; for (let j = -h; j <= h; j++) m = Math.max(m, r0[(b + j + NB) % NB]); r[b] = m; }
+      g.strokeStyle = cs; g.lineWidth = lw * dpr; g.setLineDash(dash ? dash.map((x) => x * dpr) : []); g.lineJoin = "round"; g.beginPath();
+      for (let b = 0; b <= NB; b++) { const bb = b % NB, th = (bb + 0.5) / NB * 2 * Math.PI - Math.PI, rr = r[bb] / k * sc; const X = cx + rr * Math.cos(th), Y = cy - rr * Math.sin(th); b ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+      g.closePath(); g.stroke(); g.setLineDash([]);
+    };
+    if (ref) outline(ref.r, 1, ref.col, 1.4, [5, 4]);
+    sel.slice().reverse().forEach((s, i, arr) => { const f = (i + 1) / (arr.length + 1); const cc = rampCol(0.15 + 0.7 * f, [0, 0, 0]); outline(s.r, s.day, `rgb(${cc.map(Math.round)})`, 1.1, null); });
+    if (cur && Math.max(...cur.r) >= 6) outline(cur.r, cur.day, pal().geo, 1.8, null);
+    g.font = `italic ${13 * dpr}px ${css("--f-display")}`; g.fillStyle = css("--muted"); g.textAlign = "right"; g.textBaseline = "bottom";
+    g.fillText("sites per day", W - 6 * dpr, H - 6 * dpr);
+    if (ref) { g.textAlign = "left"; g.fillStyle = ref.col; g.fillText(ref.label, 6 * dpr, H - 6 * dpr); }
+    if (S.geo == null) $("fc-shape-note").textContent = S.finished ? "the infection has reached the box" : "";
+  }
+  // a reference outline from the comparison (same n and a): the Richardson shape B_R scaled by n·a, or the closest schedule
+  function refShape() {
+    if (!cmpShapes || cmpShapes.n !== P.n || cmpShapes.a !== P.a) return null;
+    const want = P.kind === "poisson" ? "fixed" : "poisson", s = cmpShapes.byKey[want];
+    if (!s) return null;
+    const r = new Float32Array(NB);
+    for (let b = 0; b < NB; b++) {
+      let th = Math.abs((b + 0.5) / NB * 2 * Math.PI - Math.PI); if (th > Math.PI / 2) th = Math.PI - th; if (th > Math.PI / 4) th = Math.PI / 2 - th;
+      r[b] = s[Math.min(89, Math.floor(th / (Math.PI / 4) * 90))] * P.n * P.a;
+    }
+    return { r, col: pal().k[want], label: want === "poisson" ? "dashed: Poisson, same rate" : "dashed: same time daily" };
+  }
+
+  // ---------------------------------------------------------------- stats
+  function stats() {
+    const t = S.t, day = Math.floor(t), h = (t - day) * 24;
+    $("fc-s-t").textContent = t < 10 ? t.toFixed(2) : t.toFixed(1);
+    const night = P.kind === "periodic" || P.kind === "poisson" ? (!P.phase && P.w < 1 && t - day >= P.w ? " · night" : "") : "";
+    $("fc-s-clock").textContent = `${day + 1} · ${String(Math.floor(h)).padStart(2, "0")}:${String(Math.floor((h % 1) * 60)).padStart(2, "0")}${night}`;
+    $("fc-s-n").textContent = S.count.toLocaleString("en");
+    if (t > 1) {
+      const r = S.rbin, q = NB / 4, ax = (r[0] + r[NB - 1] + r[q - 1] + r[q] + r[2 * q - 1] + r[2 * q] + r[3 * q - 1] + r[3 * q]) / 8 / t;
+      const dg = (r[q / 2] + r[q / 2 - 1] + r[q + q / 2] + r[q + q / 2 - 1] + r[2 * q + q / 2] + r[2 * q + q / 2 - 1] + r[3 * q + q / 2] + r[3 * q + q / 2 - 1]) / 8 / t;
+      $("fc-s-ax").textContent = ax.toFixed(2); $("fc-s-dg").textContent = dg.toFixed(2);
+    } else { $("fc-s-ax").textContent = "–"; $("fc-s-dg").textContent = "–"; }
+    $("fc-play").textContent = S.finished ? "Done" : P.running ? "Pause" : "Run";
+  }
+  function draw() { if (!S) return; drawGrid(); drawShape(); stats(); }
+  function frame() {
+    if (needDraw && shown) { needDraw = false; draw(); if (worker) worker.postMessage({ type: "ack" }); }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------------------------------------------------------------- comparison
+  let cmpId = 0, cmp = null;
+  const KEYS = {
+    fixed: { label: "same time daily (SL)", S: (n, a) => ({ kind: "periodic", n, rho: 1, a, w: 1, phase: false }), th1: (n, a) => (a === 1 ? n + 1 : null) },
+    mixed: { label: "partly kept (ρ = 1/2)", S: (n, a) => ({ kind: "periodic", n, rho: 0.5, a, w: 1, phase: false }) },
+    fresh: { label: "fresh times (PL)", S: (n, a) => ({ kind: "periodic", n, rho: 0, a, w: 1, phase: false }), th1: (n, a) => (n === 1 && a === 1 ? Math.E - 1 : null) },
+    spl: { label: "fresh, own phase (SPL)", S: (n, a) => ({ kind: "periodic", n, rho: 0, a, w: 1, phase: true }), th1: (n, a) => (n === 1 && a === 1 ? 12 / 7 : null) },
+    poisson: { label: "Poisson (Richardson)", S: (n, a) => ({ kind: "poisson", n, rho: 0, a, w: 1, phase: false }), th1: (n, a) => n * a },
+  };
+  const KCOL = { fixed: () => pal().k.fixed, mixed: () => pal().k.mixed, fresh: () => pal().k.fresh, spl: () => pal().k.spl, poisson: () => pal().k.poisson };
+  const SEEDS = 3, LBOX = 250, STEPS1 = 300000;
+  function runCmp(mode) {
+    if (!cmpWorker) return;
+    if (cmp && !cmp.done) { cmpWorker.postMessage({ type: "stopcmp" }); cmp.done = true; buttons(); $("fc-cmp-status").textContent += " Stopped."; return; }
+    const n = P.n, a = P.a, tasks = [];
+    let series;
+    if (mode === "cmp") series = Object.keys(KEYS).map((k) => ({ key: k, n, a, S: KEYS[k].S(n, a) }));
+    else if (mode === "n") series = [1, 2, 4, 8, 16].flatMap((m) => [{ key: "fixed", n: m, a, S: KEYS.fixed.S(m, a) }, { key: "fresh", n: m, a, S: KEYS.fresh.S(m, a) }]).concat([{ key: "poisson", n: 4, a, S: KEYS.poisson.S(4, a) }]);
+    else series = [0, 0.25, 0.5, 0.75, 0.9, 1].map((r) => ({ key: "rho", rho: r, n, a, S: { kind: "periodic", n, rho: r, a, w: 1, phase: false } }));
+    series.forEach((s, j) => {
+      for (let k = 0; k < SEEDS; k++) tasks.push({ key: j, seed: k, L: LBOX, S: s.S });
+      if (mode === "cmp") tasks.push({ key: j, kind1d: true, S: s.S, steps: STEPS1 });
+    });
+    cmpId++; cmp = { id: cmpId, mode, n, a, series, res: [], done: false };
+    cmpWorker.postMessage({ type: "cmp", id: cmpId, tasks });
+    buttons(); drawCmp();
+  }
+  function buttons() {
+    const busy = cmp && !cmp.done;
+    $("fc-run-cmp").textContent = busy && cmp.mode === "cmp" ? "Stop" : "Compare schedules";
+    $("fc-run-n").textContent = busy && cmp.mode === "n" ? "Stop" : "Scan n";
+    $("fc-run-rho").textContent = busy && cmp.mode === "rho" ? "Stop" : "Scan memory";
+  }
+  function summary() {                       // per series: averaged folded shape (per contact), axis and diagonal speed, 1d speed
+    return cmp.series.map((s, j) => {
+      const rs = cmp.res.filter((r) => r.key === j && r.shape), one = cmp.res.find((r) => r.key === j && r.v1 != null);
+      if (!rs.length && !one) return Object.assign({ j }, s, { m: 0 });
+      const sh = new Array(90).fill(0);
+      for (const r of rs) for (let i = 0; i < 90; i++) sh[i] += r.shape[i] / rs.length / (s.n * s.a);
+      const ax = (sh[0] + sh[1] + sh[2]) / 3, dg = (sh[87] + sh[88] + sh[89]) / 3;
+      return Object.assign({ j }, s, { m: rs.length, sh, ax, dg, v1: one ? one.v1 / (s.n * s.a) : null });
+    });
+  }
+  function onCmp(m) {
+    if (!cmp || m.id !== cmp.id) return;
+    cmp.res = m.res;
+    if (m.done) cmp.done = true;
+    const lab = { cmp: "schedules", n: "scan in n", rho: "scan in ρ" }[cmp.mode];
+    $("fc-cmp-status").textContent = `${lab}, a = ${cmp.a}${cmp.mode !== "n" ? `, n = ${cmp.n}` : ""}: ` + (m.done ? "done." : `run ${m.at + 1} of ${m.of}${m.tcur ? ", t = " + m.tcur.toFixed(0) : ""} …`);
+    if (cmp.mode === "cmp") {
+      const sm = summary(), byKey = {};
+      for (const s of sm) if (s.m === SEEDS) byKey[s.key] = s.sh;
+      cmpShapes = { n: cmp.n, a: cmp.a, byKey };
+    }
+    buttons(); drawCmp(); needDraw = true;
+  }
+  function drawCmp() {
+    const c = $("fc-cmp-plot");
+    if (!cmp || !c.getBoundingClientRect().width) return;
+    const sm = summary();
+    if (cmp.mode === "cmp") drawCmpShapes(c, sm); else drawScan(c, sm);
+    const f = (v, d = 3) => (v == null || !isFinite(v) ? "–" : v.toFixed(d));
+    let html;
+    if (cmp.mode === "cmp") {
+      html = "<tr><th></th><th>stationary</th><th>axis</th><th>diagonal</th><th>d = 1</th><th>exact</th></tr>" + sm.map((s) => {
+        const K = KEYS[s.key], th = K.th1 ? K.th1(s.n, s.a) : null;
+        return `<tr><td class="l"><span class="sw" style="background:${KCOL[s.key]()}"></span>${K.label}</td><td>${stationarity(s.S).r ? "ℝ" : "ℤ"}</td><td>${f(s.ax)}</td><td>${f(s.dg)}</td><td>${f(s.v1)}</td><td>${th == null ? "" : f(th / (s.n * s.a))}</td></tr>`;
+      }).join("");
+    } else if (cmp.mode === "n") {
+      const get = (k, n) => sm.find((s) => s.key === k && s.n === n && s.m);
+      html = "<tr><th>n</th><th>SL axis</th><th>SL diag.</th><th>PL axis</th><th>PL diag.</th></tr>" + [1, 2, 4, 8, 16].map((n) => {
+        const a = get("fixed", n), b = get("fresh", n);
+        return `<tr><td>${n}</td><td>${f(a && a.ax)}</td><td>${f(a && a.dg)}</td><td>${f(b && b.ax)}</td><td>${f(b && b.dg)}</td></tr>`;
+      }).join("");
+      const p = sm.find((s) => s.key === "poisson" && s.m);
+      if (p) html += `<tr><td>Poisson</td><td colspan="2">${f(p.ax)}</td><td colspan="2">${f(p.dg)}</td></tr>`;
+    } else {
+      html = "<tr><th>ρ</th><th>axis</th><th>diagonal</th></tr>" + sm.filter((s) => s.m).map((s) => `<tr><td>${s.rho}</td><td>${f(s.ax)}</td><td>${f(s.dg)}</td></tr>`).join("");
+    }
+    $("fc-cmp-table").innerHTML = html;
+    $("fc-cmp-text").innerHTML = {
+      cmp: "Each run grows the infection on a box of half-width 250 until it reaches the boundary; the shape is the outline of t<sup>−1</sup>I(t) at that moment, averaged over the eight symmetries of ℤ<sup>2</sup> and three samples, and divided by n·a, the expected number of contacts per day. The speeds on ℤ<sub>≥0</sub> (d = 1) come from 300 000 edges.",
+      n: "Speeds per expected contact for n = 1, 2, 4, 8, 16 slots a day, kept (SL, rose) or fresh (PL, cyan), against Poisson (gold). The first paper proves B<sub>n</sub>/n ⊃ B<sub>R</sub> and B<sub>n</sub>/n → B<sub>R</sub>, the Richardson shape; SL lies above PL for every n.",
+      rho: "Speeds per expected contact for the periodic schedule with the current n and a, as the memory ρ goes from fresh times every day (ρ = 0, PL) to the same times every day (ρ = 1, SL). Only the endpoints are covered by the papers.",
+    }[cmp.mode];
+    $("fc-cmp-title").textContent = { cmp: "Limit shapes per expected contact", n: "Poisson approximation: speed / n", rho: "Memory: from fresh (ρ = 0) to fixed (ρ = 1)" }[cmp.mode];
+  }
+  function drawCmpShapes(c, sm) {
+    const { g, W, H, dpr } = frameAxes(c, 0.62);
+    // the first quadrant of the shape, unfolded from [0, pi/4] by reflection
+    let rmax = 0.5; for (const s of sm) if (s.m) for (const v of s.sh) if (isFinite(v)) rmax = Math.max(rmax, v);
+    rmax *= 1.08;
+    const ml = 40 * dpr, mb = 30 * dpr, side = Math.min(W - ml - 12 * dpr, H - mb - 12 * dpr), sc = side / rmax, ox = ml, oy = H - mb;
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.fillStyle = css("--muted"); g.font = `${11 * dpr}px ${css("--f-mono")}`;
+    g.textAlign = "right"; g.textBaseline = "middle";
+    const stp = rmax > 6 ? 1 : rmax > 2.5 ? 0.5 : 0.25;
+    for (let r = stp; r < rmax; r += stp) {
+      g.beginPath(); g.arc(ox, oy, r * sc, -Math.PI / 2, 0); g.stroke();
+      g.fillText(+r.toFixed(2), ox - 5 * dpr, oy - r * sc);
+    }
+    g.textAlign = "center"; g.textBaseline = "top";
+    for (let r = stp; r < rmax; r += stp) g.fillText(+r.toFixed(2), ox + r * sc, oy + 4 * dpr);
+    g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + rmax * sc, oy); g.moveTo(ox, oy); g.lineTo(ox, oy - rmax * sc); g.moveTo(ox, oy); g.lineTo(ox + rmax * sc * 0.71, oy - rmax * sc * 0.71); g.stroke();
+    g.font = `italic ${13 * dpr}px ${css("--f-display")}`; g.fillStyle = css("--ink"); g.textAlign = "right";
+    g.fillText("sites per day and expected contact", W - 8 * dpr, oy + 14 * dpr);
+    for (const s of sm) {
+      if (!s.m) continue;
+      g.strokeStyle = KCOL[s.key](); g.lineWidth = 1.8 * dpr; g.beginPath();
+      for (let k = 0; k <= 180; k++) {
+        const th = k / 180 * Math.PI / 2, f = th <= Math.PI / 4 ? th : Math.PI / 2 - th;
+        const r = s.sh[Math.min(89, Math.floor(f / (Math.PI / 4) * 90))];
+        const X = ox + r * sc * Math.cos(th), Y = oy - r * sc * Math.sin(th);
+        k ? g.lineTo(X, Y) : g.moveTo(X, Y);
+      }
+      g.stroke();
+    }
+  }
+  function drawScan(c, sm) {
+    const { g, W, H, dpr } = frameAxes(c, 0.55), mode = cmp.mode;
+    const xs = mode === "n" ? [1, 2, 4, 8, 16] : [0, 0.25, 0.5, 0.75, 0.9, 1];
+    const X0 = mode === "n" ? -0.3 : -0.05, X1 = mode === "n" ? 4.3 : 1.05, fx = (v) => (mode === "n" ? Math.log2(v) : v);
+    let y0 = Infinity, y1 = -Infinity;
+    for (const s of sm) if (s.m) for (const v of [s.ax, s.dg]) { y0 = Math.min(y0, v); y1 = Math.max(y1, v); }
+    if (!isFinite(y0)) { y0 = 2; y1 = 3; }
+    const pad = Math.max(0.1, (y1 - y0) * 0.15); y0 -= pad; y1 += pad;
+    const ml = 44 * dpr, mr = 12 * dpr, mt = 12 * dpr, mb = 30 * dpr;
+    const PX = (v) => ml + (fx(v) - X0) / (X1 - X0) * (W - ml - mr), PY = (v) => mt + (1 - (v - y0) / (y1 - y0)) * (H - mt - mb);
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.fillStyle = css("--muted"); g.font = `${11 * dpr}px ${css("--f-mono")}`;
+    g.textAlign = "right"; g.textBaseline = "middle";
+    const ys = (y1 - y0) > 2 ? 0.5 : (y1 - y0) > 0.8 ? 0.2 : 0.1;
+    for (let v = Math.ceil(y0 / ys) * ys; v <= y1; v += ys) { g.beginPath(); g.moveTo(ml, PY(v)); g.lineTo(W - mr, PY(v)); g.stroke(); g.fillText(+v.toFixed(2), ml - 5 * dpr, PY(v)); }
+    g.textAlign = "center"; g.textBaseline = "top";
+    for (const v of xs) { g.beginPath(); g.moveTo(PX(v), mt); g.lineTo(PX(v), H - mb); g.stroke(); g.fillText(v, PX(v), H - mb + 4 * dpr); }
+    g.font = `italic ${13 * dpr}px ${css("--f-display")}`; g.fillStyle = css("--ink"); g.textAlign = "right"; g.fillText(mode === "n" ? "n" : "ρ", W - mr, H - mb + 14 * dpr);
+    const line = (pts, col, dash) => {
+      g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1.6 * dpr; g.setLineDash(dash ? [5 * dpr, 4 * dpr] : []); g.beginPath();
+      pts.forEach((p, i) => (i ? g.lineTo(PX(p[0]), PY(p[1])) : g.moveTo(PX(p[0]), PY(p[1])))); g.stroke(); g.setLineDash([]);
+      if (!dash) for (const p of pts) { g.beginPath(); g.arc(PX(p[0]), PY(p[1]), 3 * dpr, 0, 2 * Math.PI); g.fill(); }
+    };
+    if (mode === "n") {
+      for (const key of ["fixed", "fresh"]) {
+        const ss = sm.filter((s) => s.key === key && s.m);
+        line(ss.map((s) => [s.n, s.ax]), KCOL[key](), false);
+        line(ss.map((s) => [s.n, s.dg]), KCOL[key](), true);
+      }
+      const p = sm.find((s) => s.key === "poisson" && s.m);
+      if (p) { line([[1, p.ax], [16, p.ax]], KCOL.poisson(), false); line([[1, p.dg], [16, p.dg]], KCOL.poisson(), true); }
+    } else {
+      const ss = sm.filter((s) => s.m);
+      line(ss.map((s) => [s.rho, s.ax]), css("--accent"), false);
+      line(ss.map((s) => [s.rho, s.dg]), css("--accent"), true);
+    }
+    g.font = `${10.5 * dpr}px ${css("--f-mono")}`; g.fillStyle = css("--faint"); g.textAlign = "left"; g.textBaseline = "top";
+    g.fillText("solid: axis · dashed: diagonal" + (mode === "n" ? " · gold: Poisson" : ""), ml + 6 * dpr, mt + 4 * dpr);
+  }
+
+  // ---------------------------------------------------------------- events
+  const custom = () => { preset = "custom"; };
+  function setParam(k, v) { P[k] = v; custom(); P.speed = autoSpeed(); sync(); restart(); }
+  $("fc-k-per").onclick = () => { if (P.kind !== "periodic") setParam("kind", "periodic"); };
+  $("fc-k-poi").onclick = () => { if (P.kind !== "poisson") setParam("kind", "poisson"); };
+  document.querySelectorAll("#fc-lab [data-fc]").forEach((b) => b.addEventListener("click", () => {
+    Object.assign(P, PRESETS[b.dataset.fc]); preset = b.dataset.fc; P.speed = autoSpeed(); sync(); restart();
+  }));
+  for (const [k, d] of [["n", 0], ["rho", 2], ["a", 2], ["w", 2], ["L", 0]]) {
+    $("fc-" + k).addEventListener("input", (e) => { $("fc-" + k + "-out").textContent = +(+e.target.value).toFixed(d); });
+    $("fc-" + k).addEventListener("change", (e) => setParam(k, +e.target.value));
+  }
+  $("fc-phase").addEventListener("change", (e) => setParam("phase", e.target.checked));
+  $("fc-speed").addEventListener("input", (e) => { P.speed = +e.target.value; $("fc-speed-out").textContent = fmtSpeed(); if (worker) worker.postMessage({ type: "speed", v: speedVal() }); });
+  for (const v of ["time", "branch", "tree"]) $("fc-v-" + v).onclick = () => { P.view = v; sync(); needDraw = true; };
+  $("fc-play").onclick = () => {
+    if (S && S.finished) { restart(); return; }
+    P.running = !P.running; if (worker) worker.postMessage({ type: "run", on: runOn() }); stats();
+  };
+  $("fc-reset").onclick = () => restart();
+  $("fc-grid").addEventListener("click", (e) => {
+    if (!S) return;
+    const c = $("fc-grid"), r = c.getBoundingClientRect(), W = S.W, { x0, n } = win();
+    const x = x0 + Math.floor((e.clientX - r.left) / r.width * n), y = x0 + n - 1 - Math.floor((e.clientY - r.top) / r.height * n);
+    if (x < 0 || y < 0 || x >= W || y >= W) return;
+    let v = y * W + x;
+    if (!(S.T[v] < Infinity)) {                // snap to the nearest infected site in a small window
+      let best = null, bd = 1e9;
+      for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+        const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= W) continue;
+        const u = Y * W + X; if (S.T[u] < Infinity && dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = u; }
+      }
+      v = best;
+    }
+    S.geo = v; needDraw = true;
+  });
+  $("fc-run-cmp").onclick = () => (cmp && !cmp.done && cmp.mode !== "cmp" ? null : runCmp("cmp"));
+  $("fc-run-n").onclick = () => (cmp && !cmp.done && cmp.mode !== "n" ? null : runCmp("n"));
+  $("fc-run-rho").onclick = () => (cmp && !cmp.done && cmp.mode !== "rho" ? null : runCmp("rho"));
+  $("fc-cmp").addEventListener("toggle", () => drawCmp());
+  $("fc-copy").onclick = () => {
+    writeHash();
+    const done = () => { $("fc-copy-status").textContent = "Link copied."; };
+    try { navigator.clipboard.writeText(location.href).then(done, () => { $("fc-copy-status").textContent = location.href; }); }
+    catch (e) { $("fc-copy-status").textContent = location.href; }
+  };
+  document.addEventListener("visibilitychange", () => { if (worker) worker.postMessage({ type: "run", on: runOn() }); });
+  let rt = null;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { palAt = -1e9; legend(); needDraw = true; drawCmp(); }, 120); });
+
+  function start() {
+    if (started) return; started = true;
+    const src = $("fcp-worker-src").textContent;
+    try {
+      const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+      worker = new Worker(url); cmpWorker = new Worker(url);
+    } catch (e) { $("fc-hint").textContent = "This browser could not start the simulation thread (Web Worker)."; return; }
+    worker.onmessage = (e) => { if (e.data.type === "frame") onFrame(e.data); };
+    cmpWorker.onmessage = (e) => { if (e.data.type === "cmp") onCmp(e.data); };
+    cmpWorker.postMessage({ type: "run", on: false });
+    const q = decode(location.hash.slice(1));
+    if (q) { Object.assign(P, q); preset = Object.keys(PRESETS).find((k) => Object.entries(PRESETS[k]).every(([kk, vv]) => P[kk] === vv)) || "custom"; }
+    P.speed = autoSpeed();
+    sync(); restart(); requestAnimationFrame(frame);
+  }
+  window.FcpLab = {
+    start, decode: (h) => !!decode(h),
+    show(v) { shown = v; if (worker) { worker.postMessage({ type: "run", on: runOn() }); if (v) needDraw = true; } },
+  };
+  sync();
+  if (!window.FCP_LAB_DEFER) start();
+})();
+
+</script>
 <script>
 // open / close the labs: a lab starts when its section is opened and pauses when it is closed
 (() => {
-  const clock = document.getElementById("lab-clock"), knn = document.getElementById("lab-knn");
+  const clock = document.getElementById("lab-clock"), knn = document.getElementById("lab-knn"), fcp = document.getElementById("lab-fcp");
+  const anyOpen = () => clock.open || knn.open || fcp.open;
   // Both labs start closed. Only a link that is followed to this page (not a reload, not back /
-  // forward) opens the lab its address names, e.g. #rotating-3d or #knn-z2-k200-n60; the labs
+  // forward) opens the lab its address names, e.g. #rotating-3d, #knn-z2-k200-n60 or #lab-fcp; the labs
   // write their setting into the address, so a reload would otherwise reopen them.
   const nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
   const h = !nav || nav.type === "navigate" ? location.hash.slice(1) : "";
   if (h === "lab-clock" || (window.ClockLab && ClockLab.decode(h))) clock.open = true;
   else if (h === "lab-knn" || (window.KnnLab && KnnLab.decode(h))) knn.open = true;
-  if (!clock.open && !knn.open && location.hash) {
+  else if (h === "lab-fcp" || (window.FcpLab && FcpLab.decode(h))) fcp.open = true;
+  if (!anyOpen() && location.hash) {
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
   }
   const update = () => {
     if (window.ClockLab) { if (clock.open) ClockLab.start(); ClockLab.show(clock.open); }
     if (window.KnnLab && knn.open) { KnnLab.start(); KnnLab.redraw(); }
+    if (window.FcpLab) { if (fcp.open) FcpLab.start(); FcpLab.show(fcp.open); }
   };
   // closing both labs also removes the setting from the address
   const tidy = () => {
     update();
-    if (!clock.open && !knn.open && location.hash) {
+    if (!anyOpen() && location.hash) {
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
     }
   };
   clock.addEventListener("toggle", tidy);
   knn.addEventListener("toggle", tidy);
+  fcp.addEventListener("toggle", tidy);
   update();
   // the animated thumbnails stand still for visitors who prefer reduced motion
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2408,7 +3306,7 @@ onmessage = (e) => {
     if (still) { v.removeAttribute("autoplay"); v.pause(); }
     else { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); }   // some browsers need the nudge
   });
-  const first = clock.open ? clock : knn.open ? knn : null;
+  const first = clock.open ? clock : knn.open ? knn : fcp.open ? fcp : null;
   if (first) requestAnimationFrame(() => first.scrollIntoView());
 })();
 </script>
