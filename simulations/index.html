@@ -285,6 +285,10 @@ a:hover { text-decoration-color: currentColor; }
 #fc-cmp-plot { max-width: 640px; }
 #fc-cmp .corrtext { min-width: 0; overflow-x: auto; }
 #lab-fcp .lab-thumb { image-rendering: auto; }
+.seg.pc-graphs { display: grid; grid-template-columns: 1fr 1fr; }
+.seg.pc-graphs button + button { border-left: 0; }
+.seg.pc-graphs button:nth-child(even) { border-left: 1px solid var(--line); }
+.seg.pc-graphs button:nth-child(n+3) { border-top: 1px solid var(--line); }
 .pc-view { width: 100%; max-width: 760px; aspect-ratio: 1; display: block; }
 .pc-fig figcaption { align-items: center; }
 .pc-ramp { display: inline-block; width: 120px; height: 8px; flex: none; }
@@ -682,18 +686,19 @@ predator  no prey on its site: the predator dies;
     <summary>
       <span class="lab-text"><span class="lab-kicker">Percolation · k-neighbour graphs</span>
       <span class="lab-title">k-neighbour percolation lab</span>
-      <span class="lab-desc">Directed k-neighbour graphs on ℤ², the triangular lattice and the Poisson–Delaunay
-      triangulation, with a continuous out-degree k = 2dp and adjustable box size.</span>
+      <span class="lab-desc">Directed k-neighbour graphs and the directed-corner model on ℤ², the hexagonal and triangular
+      lattice and the Poisson–Delaunay triangulation, with a continuous out-degree k = 2dp and adjustable box size.</span>
       <span class="lab-cta"></span></span>
       <video class="lab-thumb" autoplay muted loop playsinline preload="auto" poster="media/knn_thumb_poster.png" width="300" height="300" aria-hidden="true"><source src="media/knn_thumb.mp4" type="video/mp4"></video>
     </summary>
     <div class="lab-body">
-    <p class="lab-intro">Every vertex of ℤ², of the triangular lattice or of a Poisson–Delaunay triangulation picks k of
+    <p class="lab-intro">Every vertex of ℤ², of the hexagonal or triangular lattice or of a Poisson–Delaunay triangulation picks k of
     its neighbours at random and draws directed edges to them. Does the origin reach infinity along the arrows? On ℤ²
     the answer for k = 2 is yes: the main theorem of <a href="https://arxiv.org/abs/2412.20781">D. Coupier, B. Henry,
     B. Jahnel and J. Köppl, <i>The planar lattice two-neighbor graph percolates</i>, Ann. Probab., to appear</a>, while
     independent directed percolation with the same density of edges does not percolate. With the continuous
-    parametrisation k = 2dp of that paper the out-degree can be any real number.</p>
+    parametrisation k = 2dp of that paper the out-degree can be any real number. The corner rule of the same paper lets
+    the open edges point in consecutive directions; on ℤ² it still percolates at k = 2, on the triangular lattice it does not.</p>
     <p class="quiet lab-intro">The picture shows the forward cluster of the origin in the box [−n, n]², coloured by graph
     distance. Changing k keeps the sample and only adds or removes edges, so the cluster grows monotonically as k
     increases; “New sample” draws fresh randomness. Below the picture a sweep estimates the probability that the
@@ -702,10 +707,18 @@ predator  no prey on its site: the predator dies;
     <aside class="card controls" aria-label="Percolation controls">
       <div class="group">
         <h2>Graph</h2>
-        <div class="seg" role="group" aria-label="Graph">
+        <div class="seg pc-graphs" role="group" aria-label="Graph">
           <button id="pc-g-z2" aria-pressed="true">ℤ²</button>
+          <button id="pc-g-hex" aria-pressed="false">Hexagonal</button>
           <button id="pc-g-tri" aria-pressed="false">Triangular</button>
-          <button id="pc-g-del" aria-pressed="false">Poisson–Delaunay</button>
+          <button id="pc-g-del" aria-pressed="false">Delaunay</button>
+        </div>
+      </div>
+      <div class="group">
+        <h2>Rule</h2>
+        <div class="seg" role="group" aria-label="Choice of the neighbours">
+          <button id="pc-r-uniform" aria-pressed="true">uniform</button>
+          <button id="pc-r-corner" aria-pressed="false">corner</button>
         </div>
       </div>
       <div class="group">
@@ -766,12 +779,14 @@ predator  no prey on its site: the predator dies;
       <p>Every vertex of the graph chooses, independently, k of its neighbours and draws directed edges towards them. In the continuous parametrisation of <a href="https://arxiv.org/abs/2412.20781">Coupier, Henry, Jahnel and Köppl</a>, a parameter p ∈ [0, 1] on ℤ<sup>d</sup> gives</p>
       <div class="formula">k = ⌊2dp⌋,   ε = 2dp − k</div>
       <p>and each vertex picks k of its 2d neighbours uniformly at random and, with probability ε, one more among the remaining ones. Every directed edge is then open with probability p, the out-degree has mean 2dp, and the edges leaving a vertex are negatively correlated. The slider sets the mean out-degree k = 2dp directly; on ℤ² the values k = 1, 2, 3 are the k-neighbour graphs of <a href="https://doi.org/10.1017/jpr.2025.15">Jahnel, Köppl, Lodewijks and Tóbiás</a>.</p>
+      <p><b>The corner rule.</b> In the directed-corner model of the same paper the open edges of a vertex point in consecutive directions: on ℤ² with k = 2 each vertex opens one of the four corners north-east, north-west, south-west and south-east with probability 1/4. For general k the lab opens ⌊k⌋ consecutive directions with a uniformly placed arc and, with probability ε, extends the arc by one direction at a randomly chosen end; on ℤ² this is exactly the model of the paper for every k. On the hexagonal lattice any two of the three directions are neighbours, so there the corner rule gives the uniform model again; on the triangular lattice a corner is a pair of directions 60° apart.</p>
       <p>The model percolates if the origin is connected to infinity by a directed open path, θ(p) = P(o ⇝ ∞) &gt; 0. Increasing k only adds edges (the coupling used here: every vertex keeps a random order of its neighbours and opens a growing initial segment of it), so there is a critical value p<sub>c</sub>, and k<sub>c</sub> = 2dp<sub>c</sub>.</p>
     </div>
     <div>
       <h2>What is known</h2>
       <p><b>ℤ².</b> The 1-neighbour graph does not percolate and the 3-neighbour graph does. The main theorem of the paper is that the 2-neighbour graph percolates: p<sub>c</sub>(2) &lt; 1/2, so k<sub>c</sub> &lt; 2. A union bound over self-avoiding paths gives p<sub>c</sub>(2) ≥ 1/c(2) &gt; 0.373, with c(2) the connective constant, so 1.49 &lt; k<sub>c</sub> &lt; 2; simulations put k<sub>c</sub> near 1.84. For comparison, independent directed percolation on ℤ², with the same probability p for every edge but a random out-degree, has p<sub>c</sub> = 1/2: a fixed degree helps percolation.</p>
-      <p><b>Triangular lattice and Poisson–Delaunay triangulation.</b> The same model on a different underlying graph: every vertex chooses uniformly among its 6 neighbours on the triangular lattice (k = 6p), or among its neighbours in the Delaunay triangulation of a Poisson point process of intensity 1 together with a point at the origin (mean degree 6). Only the graph changes, not the rule. Vertices with fewer than k neighbours choose all of them. The k-neighbour graphs were introduced as a discrete counterpart of the continuum k-nearest-neighbour graph of <a href="https://doi.org/10.1002/(SICI)1098-2418(199610)9:3%3C295::AID-RSA3%3E3.0.CO;2-S">Häggström and Meester</a>.</p>
+      <p><b>Corner model.</b> On ℤ² the directed-corner model also percolates at k = 2: p<sub>c</sub><sup>corn</sup> &lt; 1/2 (Theorem 2.8), with p<sub>c</sub><sup>corn</sup> ≈ 0.48 in simulations, so k<sub>c</sub> ≈ 1.92, slightly above the uniform k<sub>c</sub> ≈ 1.84. On the triangular lattice the picture changes: with k = 2 the two targets of a vertex are themselves neighbours, the branching of the forward cluster is largely redundant, and the corner model does not percolate. In simulations with this lab the crossing probability of [−n, n]² at k = 2 falls from 0.40 (n = 16) to 0.16 (n = 32), 0.015 (n = 64) and below 10<sup>−3</sup> (n = 128), while the uniform rule on the triangular lattice crosses with probability ≈ 0.98 at every size. The threshold of the corner rule there is k<sub>c</sub> ≈ 2.23, i.e. p<sub>c</sub> ≈ 0.37, against k<sub>c</sub> ≈ 1.83 for the uniform rule. This is a simulation result, not a theorem.</p>
+      <p><b>Hexagonal, triangular lattice and Poisson–Delaunay triangulation.</b> The same model on a different underlying graph: every vertex chooses among its 3 neighbours on the hexagonal lattice (k = 3p), among its 6 neighbours on the triangular lattice (k = 6p), or among its neighbours in the Delaunay triangulation of a Poisson point process of intensity 1 together with a point at the origin (mean degree 6). Only the graph changes, not the rule. Vertices with fewer than k neighbours choose all of them. Simulations with this lab give k<sub>c</sub> ≈ 1.87 on the hexagonal and ≈ 1.83 on the triangular lattice, so the 2-neighbour graph percolates on both. The k-neighbour graphs were introduced as a discrete counterpart of the continuum k-nearest-neighbour graph of <a href="https://doi.org/10.1002/(SICI)1098-2418(199610)9:3%3C295::AID-RSA3%3E3.0.CO;2-S">Häggström and Meester</a>.</p>
     </div>
     <div class="wide refs">
       <h2>References</h2>
@@ -2092,9 +2107,12 @@ step();
 </script>
 <script type="text/js-worker" id="knn-worker-src">
 "use strict";
-// Worker of the k-neighbour percolation lab: builds the graphs (Z^2, triangular lattice,
-// Poisson-Delaunay triangulation) with the random choices of every vertex, and runs the
-// sweeps that estimate P(o ~> boundary of the box) as a function of k.
+// Worker of the k-neighbour percolation lab: builds the graphs (Z^2, hexagonal and triangular
+// lattice, Poisson-Delaunay triangulation) with the random choices of every vertex, and runs the
+// sweeps that estimate P(o ~> boundary of the box) as a function of k. Two rules for the choices:
+// uniform (the k-neighbour graph) and corner (the open edges form an arc of consecutive directions,
+// the directed-corner model of Coupier, Henry, Jahnel and Koeppl). On the lattices the neighbour
+// lists are stored in counter-clockwise order, which the corner rule needs.
 // Delaunator (ISC licence, Mapbox) is prepended to this script by the page.
 
 let rs = 1;
@@ -2104,7 +2122,7 @@ function poisson(mu) {
   if (mu < 30) { const L = Math.exp(-mu); let k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; }
   return Math.max(0, Math.round(mu + Math.sqrt(mu) * gauss()));
 }
-const DEG = { z2: 4, tri: 6 };
+const DEG = { z2: 4, hex: 3, tri: 6 };
 const SQ3 = Math.sqrt(3) / 2;
 
 // ---------------------------------------------------------------- graphs
@@ -2146,6 +2164,32 @@ function buildTri(n) {
   }
   return { kind: "tri", n, N, x, y, off, nb, origin };
 }
+function buildHex(n) {
+  // hexagonal (honeycomb) lattice with bond length 1: cells a (sqrt3, 0) + b (sqrt3/2, 3/2), each
+  // with a vertex A at the cell point and a vertex B one unit above it; the origin is A(0, 0)
+  // A(a, b): B(a, b) at 90 deg, B(a, b-1) at 210 deg, B(a+1, b-1) at 330 deg
+  // B(a, b): A(a, b+1) at 30 deg, A(a-1, b+1) at 150 deg, A(a, b) at 270 deg
+  const R = n + 1, S3 = Math.sqrt(3), B = Math.ceil((R + 1) / 1.5), rows = [];
+  let C = 0;
+  for (let b = -B; b <= B; b++) {
+    const a0 = Math.ceil((-R - 1 - S3 / 2 * b) / S3), a1 = Math.floor((R + 1 - S3 / 2 * b) / S3);
+    rows.push({ b, a0, a1, start: C }); C += Math.max(0, a1 - a0 + 1);
+  }
+  const N = 2 * C, cell = (a, b) => {
+    const r = rows[b + B]; if (!r || a < r.a0 || a > r.a1) return -1;
+    return r.start + a - r.a0;
+  };
+  const id = (a, b, s) => { const c = cell(a, b); return c < 0 ? -1 : 2 * c + s; };
+  const x = new Float32Array(N), y = new Float32Array(N), off = new Int32Array(N + 1), nb = new Int32Array(3 * N);
+  for (const r of rows) for (let a = r.a0; a <= r.a1; a++) {
+    const b = r.b, c = r.start + a - r.a0, va = 2 * c, vb = va + 1;
+    x[va] = S3 * a + S3 / 2 * b; y[va] = 1.5 * b; x[vb] = x[va]; y[vb] = y[va] + 1;
+    nb[3 * va] = vb; nb[3 * va + 1] = id(a, b - 1, 1); nb[3 * va + 2] = id(a + 1, b - 1, 1);
+    nb[3 * vb] = id(a, b + 1, 0); nb[3 * vb + 1] = id(a - 1, b + 1, 0); nb[3 * vb + 2] = va;
+  }
+  for (let v = 0; v < N; v++) off[v + 1] = 3 * (v + 1);
+  return { kind: "hex", n, N, x, y, off, nb, origin: 2 * cell(0, 0) };
+}
 function buildDel(n) {
   // Poisson process of intensity 1 in [-R, R]^2 plus a point at the origin (Palm version)
   const R = n + 3, M = poisson(4 * R * R), N = M + 1;
@@ -2170,17 +2214,34 @@ function buildDel(n) {
   for (let v = 0; v < N; v++) { x[v] = coords[2 * v]; y[v] = coords[2 * v + 1]; }
   return { kind: "del", n, N, x, y, off, nb, origin: 0 };
 }
-const build = (kind, n) => kind === "z2" ? buildZ2(n) : kind === "tri" ? buildTri(n) : buildDel(n);
+const build = (kind, n) => kind === "z2" ? buildZ2(n) : kind === "hex" ? buildHex(n) : kind === "tri" ? buildTri(n) : buildDel(n);
+
+// the order in which a vertex of degree D opens its edges, written into ord[0 .. D)
+// uniform: a uniformly random order; corner: a uniform first direction, then the arc of open
+// directions grows by one at a uniformly chosen end, so the first m entries are always m
+// consecutive directions (in law, a uniformly placed arc of length m)
+function order(D, corner, ord) {
+  if (!corner) {
+    for (let i = 0; i < D; i++) ord[i] = i;
+    for (let q = D - 1; q > 0; q--) { const r = (rnd() * (q + 1)) | 0, s = ord[q]; ord[q] = ord[r]; ord[r] = s; }
+    return;
+  }
+  const j = (rnd() * D) | 0; let lo = j, hi = j; ord[0] = j;
+  for (let i = 1; i < D; i++) { if (rnd() < 0.5) { lo = lo === 0 ? D - 1 : lo - 1; ord[i] = lo; } else { hi = hi === D - 1 ? 0 : hi + 1; ord[i] = hi; } }
+}
 
 // The random choices of a sample in monotone form (the coupling of Lemma 2.1): every vertex gets a
-// uniformly random order of its neighbours and a uniform U. For parameter k it opens edges to the first floor(k) + 1{U < k - floor(k)} neighbours,
-// so increasing k only adds edges and the forward cluster can only grow.
-function randomise(g) {
-  const U = new Float32Array(g.N);
+// random order of its neighbours (by the rule) and a uniform U. For parameter k it opens edges to the
+// first floor(k) + 1{U < k - floor(k)} neighbours, so increasing k only adds edges and the forward
+// cluster can only grow.
+function randomise(g, corner) {
+  const U = new Float32Array(g.N), ord = new Int32Array(64), tmp = new Int32Array(64);
   for (let v = 0; v < g.N; v++) {
     U[v] = rnd();
     const a = g.off[v], D = g.off[v + 1] - a;
-    for (let q = D - 1; q > 0; q--) { const r = (rnd() * (q + 1)) | 0, s = g.nb[a + q]; g.nb[a + q] = g.nb[a + r]; g.nb[a + r] = s; }
+    order(D, corner, ord);
+    for (let i = 0; i < D; i++) tmp[i] = g.nb[a + ord[i]];
+    for (let i = 0; i < D; i++) g.nb[a + i] = tmp[i];
   }
   g.U = U;
 }
@@ -2190,7 +2251,7 @@ function randomise(g) {
 // box. One round draws one sample per k (on a common graph for the Delaunay case, rebuilt every
 // round); the choices are drawn lazily while exploring, and the exploration stops at the boundary.
 let sweep = null;
-function exploreHit(g, K, st) {
+function exploreHit(g, K, st, corner) {
   const kk = Math.floor(K), eps = K - kk, n = g.n, x = g.x, y = g.y, off = g.off, nb = g.nb;
   const stamp = ++st.stamp, vis = st.vis, q = st.q;
   let head = 0, tail = 0;
@@ -2201,6 +2262,16 @@ function exploreHit(g, K, st) {
     const a = off[v], D = off[v + 1] - a;
     let m = kk + (rnd() < eps ? 1 : 0); if (m > D) m = D;
     if (!m) continue;
+    if (corner) {                                  // an arc of m consecutive directions
+      const j = (rnd() * D) | 0; let lo = j, hi = j;
+      for (let i = 0; i < m; i++) {
+        let d = j;
+        if (i) { if (rnd() < 0.5) { lo = lo === 0 ? D - 1 : lo - 1; d = lo; } else { hi = hi === D - 1 ? 0 : hi + 1; d = hi; } }
+        const w = nb[a + d];
+        if (w >= 0 && vis[w] !== stamp) { vis[w] = stamp; q[tail++] = w; }
+      }
+      continue;
+    }
     // choose m of the D neighbours uniformly (partial Fisher-Yates)
     const sc = st.sc;
     for (let i = 0; i < D; i++) sc[i] = nb[a + i];
@@ -2221,7 +2292,7 @@ function sweepChunk() {
       S.st = { stamp: 0, vis: new Int32Array(S.g.N), q: new Int32Array(S.g.N), sc: new Int32Array(1024) };
     }
     for (let j = 0; j < S.Ks.length; j++) {
-      if (exploreHit(S.g, S.Ks[j], S.st)) S.hits[j]++;
+      if (exploreHit(S.g, S.Ks[j], S.st, S.corner)) S.hits[j]++;
       S.tot[j]++;
     }
     S.round++;
@@ -2235,12 +2306,12 @@ onmessage = (e) => {
   if (m.type === "sample") {
     rs = (Math.random() * 4294967296) >>> 0 || 1;
     const g = build(m.kind, m.n);
-    randomise(g);
+    randomise(g, m.rule === "corner" && g.kind !== "del");
     postMessage({ type: "sample", id: m.id, kind: g.kind, n: g.n, N: g.N, x: g.x, y: g.y, off: g.off, nb: g.nb, U: g.U, origin: g.origin },
       [g.x.buffer, g.y.buffer, g.off.buffer, g.nb.buffer, g.U.buffer]);
   } else if (m.type === "sweep") {
     rs = (Math.random() * 4294967296) >>> 0 || 1;
-    sweep = { id: m.id, kind: m.kind, n: m.n, Ks: m.Ks, rounds: m.rounds, round: 0,
+    sweep = { id: m.id, kind: m.kind, n: m.n, Ks: m.Ks, corner: m.rule === "corner" && m.kind !== "del", rounds: m.rounds, round: 0,
               hits: new Int32Array(m.Ks.length), tot: new Int32Array(m.Ks.length), g: null, st: null };
     setTimeout(sweepChunk, 0);
   } else if (m.type === "stop") {
@@ -2259,8 +2330,19 @@ onmessage = (e) => {
   if (!$("pc-lab")) return;
   const scope = () => $("pc-lab").closest("[data-plot-scope]") || document.documentElement;
   const css = (n) => getComputedStyle(scope()).getPropertyValue(n).trim();
-  const MAXN = { z2: 300, tri: 250, del: 120 }, MAXK = { z2: 4, tri: 6, del: 6 }, DEGN = { z2: 4, tri: 6, del: 6 };
-  const NAMES = { z2: "ℤ²", tri: "triangular", del: "Poisson–Delaunay" };
+  const MAXN = { z2: 300, hex: 250, tri: 250, del: 120 }, MAXK = { z2: 4, hex: 3, tri: 6, del: 6 }, DEGN = { z2: 4, hex: 3, tri: 6, del: 6 };
+  const NAMES = { z2: "ℤ²", hex: "hexagonal", tri: "triangular", del: "Poisson–Delaunay" };
+  const KINDS = ["z2", "hex", "tri", "del"];
+  // reference values: rigorous bounds (dashed) and simulation estimates (dotted) for k_c
+  // lower bounds D/mu from the connective constants mu (Z^2: 2.638..., hexagonal: sqrt(2 + sqrt 2), triangular: 4.1507...)
+  const REFS = {
+    "z2-uniform": { bounds: [4 * 0.37324679, 2], sim: 1.84, txt: "ℤ², uniform: the rigorous bounds 4/μ ≈ 1.49 &lt; k<sub>c</sub> &lt; 2 (Lemma 2.2 and Theorem 2.3 of Coupier et al., μ the connective constant); dotted: the simulation estimate k<sub>c</sub> ≈ 1.84." },
+    "z2-corner": { bounds: [4 * 0.37324679, 2], sim: 1.92, txt: "ℤ², corner: the rigorous bounds 1.49 &lt; k<sub>c</sub> &lt; 2 (the union bound and Theorem 2.8 of Coupier et al.); dotted: k<sub>c</sub> ≈ 1.92 (p<sub>c</sub> ≈ 0.48 in the paper)." },
+    "hex-uniform": { bounds: [3 / Math.sqrt(2 + Math.SQRT2)], sim: 1.87, txt: "Hexagonal lattice: the union bound 3/μ = 3/√(2 + √2) ≈ 1.62 &lt; k<sub>c</sub>; dotted: k<sub>c</sub> ≈ 1.87 (simulations with this lab). Here the corner rule is the same model as the uniform one." },
+    "tri-uniform": { bounds: [6 / 4.15079], sim: 1.83, txt: "Triangular lattice, uniform: the union bound 6/μ ≈ 1.45 &lt; k<sub>c</sub>; dotted: k<sub>c</sub> ≈ 1.83 (simulations with this lab)." },
+    "tri-corner": { bounds: [6 / 4.15079], sim: 2.23, txt: "Triangular lattice, corner: the union bound k<sub>c</sub> &gt; 1.45; dotted: k<sub>c</sub> ≈ 2.23 (simulations with this lab), so the corner model with k = 2 does not percolate here." },
+  };
+  const refKey = (kind, rule) => `${kind}-${kind === "hex" ? "uniform" : rule}`;
   // distance colours: rose near the origin, through gold, to cyan far away
   const RAMP = [[142, 66, 87], [201, 151, 63], [74, 150, 180]];
   const ramp = (t) => {
@@ -2270,28 +2352,36 @@ onmessage = (e) => {
   };
   document.querySelectorAll(".pc-ramp").forEach((el) => { el.style.background = `linear-gradient(90deg, ${ramp(0)}, ${ramp(0.5)}, ${ramp(1)})`; });
 
-  const P = { kind: "z2", k: 2, n: 60, edges: true };
+  const P = { kind: "z2", rule: "uniform", k: 2, n: 60, edges: true };
+  const ruleOf = () => (P.kind === "del" ? "uniform" : P.rule);
   let worker = null, sid = 0, G = null, C = null, anim = null, started = false;
 
   // ---------------------------------------------------------------- links
-  function encode() { return `knn-${P.kind}-k${Math.round(P.k * 100)}-n${P.n}`; }
+  function encode() { return `knn-${P.kind}${ruleOf() === "corner" ? "-corner" : ""}-k${Math.round(P.k * 100)}-n${P.n}`; }
   function decode(h) {
-    const m = /^knn-(z2|tri|del)(?:-[a-z]+)?-k(\d+)-n(\d+)$/.exec(h || "");
+    const m = /^knn-(z2|hex|tri|del)(?:-([a-z]+))?-k(\d+)-n(\d+)$/.exec(h || "");
     if (!m) return null;
     const kind = m[1];
-    return { kind, k: Math.min(MAXK[kind], +m[2] / 100), n: Math.max(5, Math.min(MAXN[kind], +m[3])) };
+    return { kind, rule: m[2] === "corner" ? "corner" : "uniform", k: Math.min(MAXK[kind], +m[3] / 100), n: Math.max(5, Math.min(MAXN[kind], +m[4])) };
   }
   function writeHash() { try { history.replaceState(null, "", "#" + encode()); } catch (e) { /* ignore */ } }
 
   // ---------------------------------------------------------------- UI
   function sync() {
-    for (const [id, k] of [["pc-g-z2", "z2"], ["pc-g-tri", "tri"], ["pc-g-del", "del"]]) $(id).setAttribute("aria-pressed", P.kind === k);
+    for (const k of KINDS) $("pc-g-" + k).setAttribute("aria-pressed", P.kind === k);
+    $("pc-r-uniform").setAttribute("aria-pressed", ruleOf() === "uniform");
+    $("pc-r-corner").setAttribute("aria-pressed", ruleOf() === "corner");
+    $("pc-r-corner").disabled = P.kind === "del";
     $("pc-k").max = MAXK[P.kind]; $("pc-k-n").max = MAXK[P.kind]; P.k = Math.min(P.k, MAXK[P.kind]);
     $("pc-k").value = P.k; $("pc-k-n").value = P.k;
     $("pc-n").max = MAXN[P.kind]; P.n = Math.min(P.n, MAXN[P.kind]); $("pc-n").value = P.n; $("pc-n-out").textContent = P.n;
-    $("pc-p-note").textContent = P.kind === "z2" ? "k = 2dp with d = 2: each directed edge is open with probability p = k/4."
+    const corner = ruleOf() === "corner";
+    $("pc-p-note").textContent = (P.kind === "z2" ? "k = 2dp with d = 2: each directed edge is open with probability p = k/4."
+      : P.kind === "hex" ? "Three neighbours: k = 3p, each directed edge is open with probability p = k/3."
       : P.kind === "tri" ? "Six neighbours: k = 6p, each directed edge is open with probability p = k/6."
-      : "The same model on the Delaunay neighbours (mean degree 6): an edge out of a vertex of degree D is open with probability min(k, D)/D.";
+      : "The same model on the Delaunay neighbours (mean degree 6): an edge out of a vertex of degree D is open with probability min(k, D)/D. Only the uniform rule.")
+      + (corner ? (P.kind === "hex" ? " Corner rule: on the hexagonal lattice every two directions are neighbours, so this is the uniform model again."
+        : " Corner rule: the open edges point in consecutive directions" + (P.kind === "z2" ? " (for k = 2 one of the corners NE, NW, SW, SE)." : " (for k = 2 two directions 60° apart).")) : "");
     $("pc-s-k").textContent = P.k.toFixed(2);
     $("pc-s-p").textContent = P.kind === "del" ? "≈ " + (P.k / 6).toFixed(3) : (P.k / DEGN[P.kind]).toFixed(3);
     refNote();
@@ -2302,7 +2392,7 @@ onmessage = (e) => {
     if (!worker) return;
     sid++; anim = null;
     $("pc-s-hit").textContent = "…";
-    worker.postMessage({ type: "sample", id: sid, kind: P.kind, n: P.n });
+    worker.postMessage({ type: "sample", id: sid, kind: P.kind, rule: ruleOf(), n: P.n });
   }
   function onSample(m) {
     if (m.id !== sid) return;
@@ -2424,23 +2514,25 @@ onmessage = (e) => {
     // samples per k: about 4e8 vertex visits in total (a few tens of seconds), at least 100
     const rounds = Math.max(100, Math.min(2000, Math.round(4e8 * (P.kind === "del" ? 0.15 : 1) / (Ks.length * (2 * P.n + 1) ** 2))));
     runId++;
-    const cur = { id: runId, kind: P.kind, n: P.n, Ks, hits: [], tot: [], rounds, done: false };
+    const cur = { id: runId, kind: P.kind, rule: ruleOf(), n: P.n, Ks, hits: [], tot: [], rounds, done: false };
     CURVES.push(cur); if (CURVES.length > 4) CURVES.shift();
     running = cur; $("pc-run").textContent = "Stop";
-    worker.postMessage({ type: "sweep", id: runId, kind: P.kind, n: P.n, Ks, rounds });
+    worker.postMessage({ type: "sweep", id: runId, kind: P.kind, rule: cur.rule, n: P.n, Ks, rounds });
     drawSweep();
   }
   function onSweep(m) {
     const cur = CURVES.find((c) => c.id === m.id); if (!cur) return;
     cur.hits = m.hits; cur.tot = m.tot; cur.done = m.done;
     if (m.done && running === cur) { running = null; $("pc-run").textContent = "Run sweep"; }
-    $("pc-sweep-status").textContent = `${NAMES[cur.kind]}, n = ${cur.n}: ${m.tot[0]} of ${cur.rounds} samples per k${m.done ? ", done." : "…"}`;
+    $("pc-sweep-status").textContent = `${label(cur)}, n = ${cur.n}: ${m.tot[0]} of ${cur.rounds} samples per k${m.done ? ", done." : "…"}`;
     drawSweep();
   }
+  const label = (q) => NAMES[q.kind] + (q.kind === "del" ? "" : q.rule === "corner" ? ", corner" : ", uniform");
+  // the reference lines belong to the newest curve (or, without curves, to the current choice)
+  const refFor = () => { const q = CURVES[CURVES.length - 1] || { kind: P.kind, rule: ruleOf() }; return REFS[refKey(q.kind, q.rule)] || null; };
   function refNote() {
-    $("pc-ref-note").innerHTML = P.kind === "z2"
-      ? "Dashed lines (ℤ²): the rigorous bounds 4/c(2) ≈ 1.49 &lt; k<sub>c</sub> &lt; 2 (Lemma 2.2 and Theorem 2.3 of Coupier et al.); dotted: the simulation estimate k<sub>c</sub> ≈ 1.84."
-      : "No reference values are drawn for this graph. Vertical bars: 95 % confidence intervals.";
+    const r = refFor();
+    $("pc-ref-note").innerHTML = (r ? "Dashed: " + r.txt : "No reference values for this graph.") + " Vertical bars: 95 % confidence intervals.";
   }
   function drawSweep() {
     const c = $("pc-sweep"), r0 = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -2458,12 +2550,14 @@ onmessage = (e) => {
     for (let k = 0; k <= kmax; k++) { g.beginPath(); g.moveTo(X(k), mt); g.lineTo(X(k), H - mb); g.stroke(); g.fillText(k, X(k), H - mb + 4 * dpr); }
     g.font = `italic ${13 * dpr}px ${css("--f-display")}`; g.fillStyle = css("--ink"); g.textAlign = "right";
     g.fillText("k = 2dp", W - mr, H - mb + 15 * dpr);
-    if (CURVES.some((q) => q.kind === "z2")) {
+    const ref = CURVES.length ? refFor() : null;
+    if (ref) {
       g.strokeStyle = css("--muted"); g.lineWidth = 1 * dpr;
-      g.setLineDash([5 * dpr, 4 * dpr]); for (const k of [4 * 0.37324679, 2]) { g.beginPath(); g.moveTo(X(k), mt); g.lineTo(X(k), H - mb); g.stroke(); }
-      g.setLineDash([2 * dpr, 3 * dpr]); g.strokeStyle = css("--mb"); g.beginPath(); g.moveTo(X(1.84), mt); g.lineTo(X(1.84), H - mb); g.stroke();
+      g.setLineDash([5 * dpr, 4 * dpr]); for (const k of ref.bounds) { g.beginPath(); g.moveTo(X(k), mt); g.lineTo(X(k), H - mb); g.stroke(); }
+      g.setLineDash([2 * dpr, 3 * dpr]); g.strokeStyle = css("--mb"); g.beginPath(); g.moveTo(X(ref.sim), mt); g.lineTo(X(ref.sim), H - mb); g.stroke();
       g.setLineDash([]);
     }
+    refNote();
     const leg = $("pc-legend"); leg.innerHTML = "";
     CURVES.forEach((q, j) => {
       const col = css(COLS[(CURVES.length - 1 - j) % 4]) || css("--accent");   // newest in the accent colour
@@ -2477,16 +2571,17 @@ onmessage = (e) => {
       });
       g.stroke();
       const it = document.createElement("span");
-      it.innerHTML = `<span class="sw" style="background:${col}"></span>${NAMES[q.kind]}, n = ${q.n}`;
+      it.innerHTML = `<span class="sw" style="background:${col}"></span>${label(q)}, n = ${q.n}`;
       leg.appendChild(it);
     });
   }
 
   // ---------------------------------------------------------------- events
   function setKind(k) { P.kind = k; sync(); writeHash(); newSample(); }
-  $("pc-g-z2").onclick = () => setKind("z2");
-  $("pc-g-tri").onclick = () => setKind("tri");
-  $("pc-g-del").onclick = () => setKind("del");
+  for (const k of KINDS) $("pc-g-" + k).onclick = () => setKind(k);
+  const setRule = (r) => { if (P.kind === "del" || P.rule === r) return; P.rule = r; sync(); writeHash(); newSample(); };
+  $("pc-r-uniform").onclick = () => setRule("uniform");
+  $("pc-r-corner").onclick = () => setRule("corner");
   const setK = (v) => {
     if (!isFinite(v)) return;
     P.k = Math.max(0, Math.min(MAXK[P.kind], v)); sync(); writeHash();
